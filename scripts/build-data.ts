@@ -135,9 +135,15 @@ writeJson(p("public/data/aircraft.json"), aircraft);
 // Outside map layers (data/manual/map-layers.json). Owner decision 2026-12-03: the sectional layer is
 // public as a draft (Draft badge) before its service address is confirmed; "excluded" hides a layer.
 type MapLayer = { status: string; title: string; tiles: string; service: string; page: string; attribution: string; maxzoom: number; checked_on: string | null };
-const mapLayers = readJson<{ sectional?: MapLayer }>(p("data/manual/map-layers.json"), {});
-const showLayer = (l?: MapLayer) => !!l && l.status !== "excluded";
+type ChartsLayer = { status: string; title: string; page: string; attribution: string; checked_on: string | null };
+const mapLayers = readJson<{ sectional?: MapLayer; sectional_charts?: ChartsLayer }>(p("data/manual/map-layers.json"), {});
+const showLayer = (l?: { status: string }) => !!l && l.status !== "excluded";
 const sectional = mapLayers.sectional;
+// Whole sectional charts (scripts/sectional-charts.ts): georeferencing only; deploy builds the tiles from the FAA zips.
+type SecIndex = { edition: { effective: string; expires: string; page: string; checked_on: string }; tile_size: number; format: string;
+  charts: { id: string; name: string; width: number; height: number; max_zoom: number; lcc: unknown; transform: unknown; bounds: unknown }[] };
+const secIndex = readJson<SecIndex | null>(p("data/generated/sectional-charts/index.json"), null);
+const secCharts = mapLayers.sectional_charts;
 
 writeJson(p("public/data/meta.json"), {
   build: mode,
@@ -152,6 +158,13 @@ writeJson(p("public/data/meta.json"), {
   map_layers: {
     sectional: sectional && showLayer(sectional)
       ? { status: sectional.status, title: sectional.title, tiles: sectional.tiles, page: sectional.page, attribution: sectional.attribution, maxzoom: sectional.maxzoom, checked_on: sectional.checked_on }
+      : null,
+    sectional_charts: secIndex && secCharts && showLayer(secCharts)
+      ? {
+        status: secCharts.status, title: secCharts.title, page: secCharts.page, attribution: secCharts.attribution, checked_on: secCharts.checked_on,
+        edition: secIndex.edition, tile_size: secIndex.tile_size, format: secIndex.format, base: "sectional/",
+        charts: secIndex.charts.map(({ id, name, width, height, max_zoom, lcc, transform, bounds }) => ({ id, name, width, height, max_zoom, lcc, transform, bounds })),
+      }
       : null,
   },
 });

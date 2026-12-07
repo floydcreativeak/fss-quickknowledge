@@ -1,7 +1,8 @@
 # Builds the PUBLIC site (approved content only) and publishes it to GitHub Pages.
 # Runs on every push to main (merging a reviewed PR is the approval) and on demand.
 # Chart Supplement pages come from the release asset named in the approved page index,
-# verified by sha256, so the site always publishes exactly the reviewed edition.
+# verified by sha256, so the site always publishes exactly the reviewed edition. The whole sectional
+# charts are tiled here from the FAA zips named (with sha256) in data/generated/sectional-charts/index.json.
 name: Deploy site
 on:
   push:
@@ -38,6 +39,22 @@ jobs:
             WANT=$(jq -r .edition.sha256 $IDX); GOT=$(sha256sum "$RUNNER_TEMP/faa/cs_ak.pdf" | cut -d' ' -f1)
             if [ "$WANT" != "$GOT" ]; then echo "::error::The FAA's current Chart Supplement differs from the approved index; merge the data update PR first." >&2; exit 1; fi
             npm run data:charts -- --pdf "$RUNNER_TEMP/faa/cs_ak.pdf" --index "$RUNNER_TEMP/index.json" --split public/charts
+          fi
+      - name: Sectional chart tiles (cached per edition)
+        id: sec-cache
+        uses: actions/cache@v4
+        with:
+          path: public/sectional
+          key: sectional-${{ hashFiles('data/generated/sectional-charts/index.json', 'scripts/sectional-charts.ts') }}
+      - name: Build sectional chart tiles
+        if: steps.sec-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y gdal-bin libvips-tools
+          # A failure here doesn't stop the deploy: the chart viewer then says the chart couldn't be loaded
+          # and links to the FAA page (the usual cause is the FAA replacing an edition before the update PR is merged).
+          if ! npx tsx scripts/sectional-charts.ts --from-index --work "$RUNNER_TEMP/sec" --tiles public/sectional; then
+            echo "::warning::Sectional chart tiles weren't built; the chart viewer will show its error message."
+            rm -rf public/sectional
           fi
       - run: npm run validate
       - run: npm run build

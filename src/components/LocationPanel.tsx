@@ -6,7 +6,7 @@ import { Icon } from "./Icon.tsx";
 import { StatusBadge } from "./StatusBadge.tsx";
 import { AreaName } from "./AreaName.tsx";
 import { ChartModal } from "./ChartModal.tsx";
-import { SectionalModal } from "./SectionalModal.tsx";
+import { hasSectional, SectionalViewer } from "./SectionalChartModal.tsx";
 import { useState } from "preact/hooks";
 
 /** Detail panel: name, codes, area and cue first, then the Chart Supplement link. */
@@ -14,7 +14,8 @@ export function LocationPanel({ loc, meta, onClose, phase = "in" }: { loc: SiteL
   const today = new Date().toISOString().slice(0, 10);
   const [chartOpen, setChartOpen] = useState(false);
   const [secOpen, setSecOpen] = useState(false);
-  const sectional = meta.map_layers?.sectional ?? null;
+  const sectional = hasSectional(meta);
+  const secDraft = (meta.map_layers?.sectional_charts ?? meta.map_layers?.sectional)?.status !== "approved";
   const state = loc.chart ? chartState(meta.chart_supplement, today) : null;
   return (
     <aside class={`panel ${phase}`} aria-labelledby="panel-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
@@ -52,11 +53,11 @@ export function LocationPanel({ loc, meta, onClose, phase = "in" }: { loc: SiteL
           )}
           {sectional && (
             <button class="btn" onClick={() => setSecOpen(true)}>
-              <Icon name="map" /> Sectional{sectional.status !== "approved" && <span class="badge draft">Draft</span>}
+              <Icon name="map" /> Sectional{secDraft && <span class="badge draft">Draft</span>}
             </button>
           )}
         </div>
-        {secOpen && sectional && <SectionalModal layer={sectional} lat={loc.lat} lon={loc.lon} title={loc.label} onClose={() => setSecOpen(false)} />}
+        {secOpen && sectional && <SectionalViewer meta={meta} lat={loc.lat} lon={loc.lon} title={loc.label} onClose={() => setSecOpen(false)} />}
         {loc.chart ? (
           <>
             {chartOpen && (

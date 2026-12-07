@@ -240,7 +240,7 @@ export function MapPage() {
   const openFeature = (id: string) => { if (narrowNow()) setShowOptions(false); setSelected(null); setFeatureId(id); };
   // Context menu, measuring, and the sectional, Chart Supplement and report form it opens.
   const mm = useMapMenu({
-    amRef, ready, locations: data?.locations ?? [], nearbyLocations: visible, terrain, outlines: outlineData, meta: data?.meta, sectional,
+    amRef, ready, locations: data?.locations ?? [], nearbyLocations: visible, terrain, outlines: outlineData, meta: data?.meta,
     onLocation: (id) => openDetails(id),
     onTerrain: (id) => openFeature(id),
     featureFromElement: (e) => (e?.closest?.(".tf") as HTMLElement | null)?.dataset.id ?? null,

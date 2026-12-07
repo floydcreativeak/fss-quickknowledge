@@ -852,3 +852,10 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
 .home-sections dd { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .home-dates { margin: 0; }
 @media (max-width: 480px) { .home-icon { width: 56px; height: 56px; } }
+/* Whole sectional chart viewer: chart picker under the header. */
+.sec-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 16px; border-bottom: 1px solid var(--border); flex: none; }
+.sec-pick { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 0; }
+.sec-pick select { min-height: 44px; width: 100%; max-width: 280px; min-width: 0; }
+.sec-tools { display: flex; gap: 4px; margin-left: auto; }
+.sec-off { flex-basis: 100%; }
+@media (max-width: 600px) { .sec-bar { padding: 6px 12px; } }

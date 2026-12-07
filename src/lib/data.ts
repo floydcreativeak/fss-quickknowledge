@@ -1,4 +1,5 @@
 import type { SiteLocation } from "../data/types.ts";
+import type { SectionalCharts } from "./sectionalCharts.ts";
 
 export interface SiteMeta {
   build: "public" | "preview";
@@ -10,7 +11,11 @@ export interface SiteMeta {
   study_areas_source: { title: string; url: string; checked_on: string } | null;
   suggested_order: string[];
   /** Outside map layers, present once approved (drafts in preview builds). */
-  map_layers?: { sectional: { status: string; title: string; tiles: string; page: string; attribution: string; maxzoom: number; checked_on: string | null } | null };
+  map_layers?: {
+    sectional: { status: string; title: string; tiles: string; page: string; attribution: string; maxzoom: number; checked_on: string | null } | null;
+    /** Whole FAA sectional charts as image tiles (src/lib/sectionalCharts.ts). */
+    sectional_charts?: (SectionalCharts & { status: string; title: string; page: string; attribution: string; checked_on: string | null }) | null;
+  };
 }
 
 const base = import.meta.env.BASE_URL;

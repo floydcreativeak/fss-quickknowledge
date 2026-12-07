@@ -4,13 +4,16 @@
  * - Pages, data and other site files are fetched from the network first (so updates show), with the cache as a fallback.
  * - AWS Terrain Tiles (elevation) never change, so viewed tiles are kept and reused. Tiles saved with
  *   "Save map data on this device" live in their own cache and are never trimmed.
- * - OpenStreetMap and sectional tiles are left to the browser's normal HTTP cache (OSM's tile policy asks
+ * - Whole sectional chart tiles (sectional/) keep the same paths across editions, so they're fetched from the
+ *   network first, with the viewed ones kept (trimmed) as an offline fallback.
+ * - OpenStreetMap and sectional layer tiles are left to the browser's normal HTTP cache (OSM's tile policy asks
  *   apps not to bulk-download its tiles).
  */
 const APP = "qk-app";
 const TILES = "qk-tiles";            // viewed elevation tiles, trimmed
 const SAVED_TILES = "qk-tiles-saved"; // pre-loaded elevation tiles, kept
 const CHARTS = "qk-charts";
+const SECTIONAL = "qk-sectional";     // viewed whole-chart tiles, trimmed
 const MAX_TILES = 1500;
 const DEM = /^https:\/\/s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium\//;
 
@@ -42,6 +45,7 @@ self.addEventListener("fetch", (e) => {
   const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (rel.startsWith("assets/")) return e.respondWith(cacheFirst(req, APP, false));
   if (rel.startsWith("charts/")) return e.respondWith(networkFirst(req, CHARTS));
+  if (rel.startsWith("sectional/")) return e.respondWith(networkFirst(req, SECTIONAL, true));
   if (rel === "sw.js") return;
   e.respondWith(networkFirst(req, APP));
 });
@@ -63,12 +67,18 @@ async function cacheFirst(req, name, trim) {
   return res;
 }
 
-async function networkFirst(req, name) {
+async function networkFirst(req, name, trim = false) {
   try {
     const res = await fetch(req);
     if (res.ok && res.type === "basic") {
       const copy = res.clone();
-      caches.open(name).then((c) => c.put(req, copy)).catch(() => {});
+      caches.open(name).then(async (c) => {
+        await c.put(req, copy);
+        if (trim && Math.random() < 0.05) {
+          const keys = await c.keys();
+          for (const k of keys.slice(0, Math.max(0, keys.length - MAX_TILES))) await c.delete(k);
+        }
+      }).catch(() => {});
     }
     return res;
   } catch (err) {

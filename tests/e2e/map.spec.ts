@@ -251,24 +251,37 @@ test("sectional: hidden when zoomed far out, and settles on whole zoom levels", 
 // A plain tile stands in for the FAA chart server, so these tests never depend on it.
 const TILE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==", "base64");
 
-test("location panel opens the sectional around that location, and Esc closes only the preview", async ({ page }) => {
+/** The whole-chart viewer's map, and how far the ringed point is from the middle of the chart view, in px. */
+const CHART = "window.__qkSectionalChart";
+async function ringOffset(dlg: import("@playwright/test").Locator) {
+  const ring = (await dlg.locator(".sec-ring").boundingBox())!;
+  const view = (await dlg.locator(".sectional-map").boundingBox())!;
+  return Math.hypot(ring.x + ring.width / 2 - (view.x + view.width / 2), ring.y + ring.height / 2 - (view.y + view.height / 2));
+}
+
+test("location panel opens the whole sectional chart showing that location, and Esc closes only the chart", async ({ page }) => {
   await page.route("**/VFR_Sectional/**", (r) => r.fulfill({ body: TILE, contentType: "image/png" }));
+  await page.route("**/sectional/**", (r) => r.fulfill({ body: TILE, contentType: "image/png" }));
   await page.goto("#/map?loc=ted-stevens-anchorage-international");
   await waitForPins(page);
   const panel = page.locator(".panel");
   const btn = panel.getByRole("button", { name: /^Sectional/ });
-  test.skip(await btn.count() === 0, "sectional layer not published in this build");
+  test.skip(await btn.count() === 0, "sectional not published in this build");
   await btn.click();
   const dlg = page.getByRole("dialog", { name: "Ted Stevens Anchorage Intl" });
   await expect(dlg).toBeVisible();
   await expect(dlg.getByText("Not for navigation")).toBeVisible();
-  await page.waitForFunction(() => !!(window as unknown as { __qkSectional?: { loaded(): boolean } }).__qkSectional?.loaded());
-  // Centred on the airport, at a whole zoom level.
-  const view = await page.evaluate(() => { const m = (window as unknown as { __qkSectional: { getCenter(): { lng: number; lat: number }; getZoom(): number } }).__qkSectional; return { ...m.getCenter(), z: m.getZoom() }; });
-  expect(view.lat).toBeCloseTo(61.17, 1);
-  expect(view.lng).toBeCloseTo(-150.0, 1);
-  expect(view.z).toBe(10);
+  test.skip(await dlg.locator(".sec-pick").count() === 0, "whole charts not published in this build");
+  // The Anchorage chart, opened on the airport.
+  await expect(dlg.locator(".sec-pick select")).toHaveValue("anchorage");
+  await expect(dlg).toContainText("Anchorage sectional");
+  await page.waitForFunction(`!!${CHART}?.loaded()`);
   await expect(dlg.locator(".sec-ring")).toBeVisible();
+  expect(await ringOffset(dlg)).toBeLessThan(4);
+  // Another chart showing the point can be picked; one that doesn't show it opens whole, without a ring.
+  await dlg.locator(".sec-pick select").selectOption("nome");
+  await expect(dlg).toContainText("This chart doesn't show the point.");
+  await expect(dlg.locator(".sec-ring")).toHaveCount(0);
   // Nothing spills sideways on small screens.
   expect(await dlg.evaluate((d) => d.scrollWidth <= d.clientWidth + 1)).toBe(true);
   await page.keyboard.press("Escape");
@@ -280,6 +293,7 @@ test("right-click: a menu on a location or an empty spot, with the sectional and
   test.skip(info.project.name !== "desktop", "right-click needs a mouse");
   test.setTimeout(90_000); // several steps, and a zoomed-in view whose tiles load slowly on CI
   await page.route("**/VFR_Sectional/**", (r) => r.fulfill({ body: TILE, contentType: "image/png" }));
+  await page.route("**/sectional/**", (r) => r.fulfill({ body: TILE, contentType: "image/png" }));
   await page.goto("#/map");
   await waitForPins(page);
   const m = "window.__qk.map";
@@ -336,10 +350,17 @@ test("right-click: a menu on a location or an empty spot, with the sectional and
   await expect(menu).toBeHidden();
   const dlg = page.getByRole("dialog", { name: "Sectional at this point" });
   await expect(dlg).toBeVisible();
-  await page.waitForFunction(() => !!(window as unknown as { __qkSectional?: { loaded(): boolean } }).__qkSectional?.loaded());
-  const c = await page.evaluate(() => (window as unknown as { __qkSectional: { getCenter(): { lng: number; lat: number } } }).__qkSectional.getCenter());
-  expect(c.lat).toBeCloseTo(61.1, 1);
-  expect(c.lng).toBeCloseTo(-150.35, 1);
+  if (await dlg.locator(".sec-pick").count()) {
+    // The whole chart showing the point (Anchorage, over Cook Inlet), with the point in the middle.
+    await expect(dlg.locator(".sec-pick select")).toHaveValue("anchorage");
+    await page.waitForFunction(`!!${CHART}?.loaded()`);
+    expect(await ringOffset(dlg)).toBeLessThan(4);
+  } else {
+    await page.waitForFunction(() => !!(window as unknown as { __qkSectional?: { loaded(): boolean } }).__qkSectional?.loaded());
+    const c = await page.evaluate(() => (window as unknown as { __qkSectional: { getCenter(): { lng: number; lat: number } } }).__qkSectional.getCenter());
+    expect(c.lat).toBeCloseTo(61.1, 1);
+    expect(c.lng).toBeCloseTo(-150.35, 1);
+  }
 });
 
 test("long press on a touch screen opens the same menu", async ({ page }, info) => {

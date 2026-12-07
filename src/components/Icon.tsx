@@ -6,14 +6,14 @@ import {
   faHouse, faMap as faMapSolid, faLayerGroup, faPlane, faMountain, faBook, faSun, faMoon, faDesktop,
   faAnglesLeft, faAnglesRight, faXmark, faMagnifyingGlass, faFilter, faFilePdf, faTriangleExclamation, faBars,
   faEarthAmericas, faArrowUpRightFromSquare, faCheck, faPrint, faDownload, faUpload, faBullseye, faSliders,
-  faIdCard, faFlag, faArrowUpFromBracket, faSquarePlus, faEllipsisVertical, faCopy, faBookmark, faGlasses, faLock, faChevronLeft, faChevronRight, faRotateRight, faRulerHorizontal, faMobileScreen, faArrowRight, faArrowLeft, faPlus, faMinus, faCircleInfo, faCompass, faSwatchbook, faCube,
+  faIdCard, faFlag, faArrowUpFromBracket, faSquarePlus, faEllipsisVertical, faCopy, faBookmark, faGlasses, faLock, faChevronLeft, faChevronRight, faRotateRight, faRulerHorizontal, faMobileScreen, faArrowRight, faArrowLeft, faPlus, faMinus, faCircleInfo, faCompass, faSwatchbook, faCube, faExpand,
 } from "@fortawesome/free-solid-svg-icons";
 import { faMap } from "@fortawesome/free-regular-svg-icons";
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 
 const ICONS = {
   home: faHouse, map2: faMapSolid, cards: faSwatchbook, cube: faCube, plane: faPlane, mountain: faMountain, book: faBook,
-  sun: faSun, moon: faMoon, desktop: faDesktop, collapse: faAnglesLeft, expand: faAnglesRight, x: faXmark,
+  fit: faExpand, sun: faSun, moon: faMoon, desktop: faDesktop, collapse: faAnglesLeft, expand: faAnglesRight, x: faXmark,
   search: faMagnifyingGlass, filter: faFilter, fileText: faFilePdf, alert: faTriangleExclamation, menu: faBars,
   world: faEarthAmericas, map: faMap, external: faArrowUpRightFromSquare, check: faCheck, printer: faPrint,
   download: faDownload, upload: faUpload, target: faBullseye, adjustments: faSliders, cardsPrint: faIdCard,
