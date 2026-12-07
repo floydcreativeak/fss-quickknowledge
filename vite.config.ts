@@ -24,7 +24,7 @@ function precacheList(): Plugin {
       };
       walk(outDir);
       const skip = new Set(["sw.js", "precache.json"]);
-      const app = files.filter((f) => !skip.has(f.path) && !f.path.startsWith("charts/") && !f.path.endsWith(".map")).sort((a, b) => a.path.localeCompare(b.path));
+      const app = files.filter((f) => !skip.has(f.path) && !f.path.startsWith("charts/") && !f.path.startsWith("sectional/") && !f.path.endsWith(".map")).sort((a, b) => a.path.localeCompare(b.path));
       const charts = files.filter((f) => f.path.startsWith("charts/") && f.path.endsWith(".pdf")).sort((a, b) => a.path.localeCompare(b.path));
       const version = createHash("sha256").update(JSON.stringify([app, charts])).digest("hex").slice(0, 12);
       writeFileSync(join(outDir, "precache.json"), JSON.stringify({ version, app, charts }));

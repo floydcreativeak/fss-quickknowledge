@@ -38,6 +38,20 @@ Each location's pages are published at `charts/<location id>.pdf`, a path that n
 
 If a deploy runs before any zip exists, it splits the current FAA edition directly, but only if that PDF matches the approved sha256.
 
+## Sectional charts
+
+"Open sectional here" (map menu) and the Sectional button (location panel) open the whole FAA VFR sectional showing that point: map, legend and margins, unmodified. The FAA publishes each Alaska sectional as a GeoTIFF in a zip on `aeronav.faa.gov` (15 zips, 16 charts: Western Aleutian Islands has an East and a West chart).
+
+**Index.** `scripts/sectional-charts.ts` (`npm run data:sectionals`) writes `data/generated/sectional-charts/index.json`, committed: the edition's dates and FAA page, each zip's URL, sha256 and size, and each chart's georeferencing (the Lambert conformal conic parameters and pixel transform from the GeoTIFF, and the bounding box from the FAA metadata page beside it). The site uses this to choose the chart showing a point (the one where the point is furthest from the image edges, because every image includes margins that overlap its neighbours) and to place the ring (`src/lib/sectionalCharts.ts`; a unit test checks it against GDAL to within a pixel, including across 180°).
+
+**Tiles.** The images are not in git. Deploy downloads exactly the zips in the index, checks their sha256, and turns each chart into half-resolution WebP tiles (`public/sectional/<chart>/<z>/<y>/<x>.webp`, about 170 MB an edition) with GDAL and libvips. The tiles are cached per index, so only a new edition rebuilds them. If they can't be built (usually because the FAA replaced the files before the update PR was merged), the deploy carries on and the viewer says the chart couldn't be loaded, with the FAA link. Tiles are never part of "Save the site on this device".
+
+**New editions** (every 56 days): the daily update downloads the edition in effect today once it changes, rewrites the index and includes it in the data PR.
+
+Locally: `npm run data:sectionals -- --fetch --work <scratch dir> --tiles public/sectional` (needs `gdal-bin`, `libvips-tools` and `unzip`). Without tiles the viewer shows its error message.
+
+Status: `sectional_charts` in `data/manual/map-layers.json`. Like the sectional map layer it's public as a draft (Draft badge) until approved with a check date; `excluded` hides it, and the tile preview of the sectional layer is used instead.
+
 ## Terrain features
 
 - `data/manual/terrain.json`: which features to study, with kind, display name, the GNIS names to search, a map frame to narrow the search, the AAWU spelling, and status. Optional `gnis_id` (an ambiguous name) or `nasr_faa_id` (an airstrip GNIS doesn't list).
@@ -62,7 +76,7 @@ If a deploy runs before any zip exists, it splits the current FAA edition direct
 ## Updates
 
 `.github/workflows/update-data.yml` runs daily and on demand:
-1. It downloads the current NASR CSV and the Chart Supplement Alaska PDF.
+1. It downloads the current NASR CSV and the Chart Supplement Alaska PDF (and the Alaska sectionals when a new edition takes effect).
 2. It regenerates `data/generated/`, validates the result and writes the review report.
 3. It opens a pull request.
 

@@ -20,6 +20,7 @@
     "approve": "tsx scripts/approve.ts",
     "data:basemap": "tsx scripts/build-basemap.ts",
     "data:fetch": "tsx scripts/fetch-faa.ts",
+    "data:sectionals": "tsx scripts/sectional-charts.ts",
     "charts:simulate": "tsx scripts/simulate-edition-change.ts",
     "cues:propose": "tsx scripts/propose-cues.ts",
     "data:geolabels": "tsx scripts/build-geo-labels.ts",

@@ -151,13 +151,35 @@ try {
 } catch { /* not committed yet */ }
 
 // Outside map layers: an approved layer needs a check date and https links.
-const mapLayers = readJson<Record<string, { status?: string; tiles?: string; page?: string; checked_on?: string | null }>>(p("data/manual/map-layers.json"), {});
+const mapLayers = readJson<Record<string, { status?: string; tiles?: string; source?: string; page?: string; checked_on?: string | null }>>(p("data/manual/map-layers.json"), {});
 for (const [k, l] of Object.entries(mapLayers)) {
   if (k.startsWith("_") || typeof l !== "object") continue;
   if (!["needs_review", "draft", "approved", "excluded"].includes(l.status ?? "")) errors.push(`map layer ${k}: bad status ${l.status}`);
-  if (!l.tiles?.startsWith("https://") || !l.page?.startsWith("https://")) errors.push(`map layer ${k}: needs https tile and source page links`);
+  // The whole sectional charts are tiled by deploy from the FAA's GeoTIFFs (source "faa-geotiff"), not an outside tile service.
+  if ((l.source !== "faa-geotiff" && !l.tiles?.startsWith("https://")) || !l.page?.startsWith("https://")) errors.push(`map layer ${k}: needs https tile and source page links`);
   if (l.status === "approved" && !/^\d{4}-\d{2}-\d{2}$/.test(l.checked_on ?? "")) errors.push(`map layer ${k}: approved without a check date`);
 }
+
+// Whole sectional charts: the index deploy builds tiles from (scripts/sectional-charts.ts).
+try {
+  const si = readJson<{ edition: { effective: string; expires: string; checked_on: string }; zips: { url: string; sha256: string }[];
+    charts: { id: string; width: number; height: number; max_zoom: number; lcc: Record<string, number>; transform: number[]; bounds: number[] }[] }>(p("data/generated/sectional-charts/index.json"));
+  const ymd = /^\d{4}-\d{2}-\d{2}$/;
+  if (![si.edition.effective, si.edition.expires, si.edition.checked_on].every((d) => ymd.test(d))) errors.push("sectional charts: edition dates must be YYYY-MM-DD");
+  for (const z of si.zips) {
+    if (!z.url.startsWith("https://aeronav.faa.gov/")) errors.push(`sectional charts: ${z.url} isn't an FAA download`);
+    if (!/^[0-9a-f]{64}$/.test(z.sha256)) errors.push(`sectional charts: ${z.url} has no sha256`);
+  }
+  const ids = new Set<string>();
+  for (const c of si.charts) {
+    if (ids.has(c.id)) errors.push(`sectional charts: duplicate chart ${c.id}`);
+    ids.add(c.id);
+    const nums = [c.width, c.height, c.max_zoom, ...Object.values(c.lcc), ...c.transform, ...c.bounds];
+    if (nums.some((v) => !Number.isFinite(v)) || c.transform.length !== 4 || c.bounds.length !== 4) errors.push(`sectional charts: ${c.id} has bad georeferencing`);
+    if (2 ** c.max_zoom * 256 < Math.max(c.width, c.height)) errors.push(`sectional charts: ${c.id} max_zoom too small for its size`);
+  }
+  if (!si.charts.length) errors.push("sectional charts: the index lists no charts");
+} catch { /* no index yet */ }
 
 // Public build output (if present): only approved records
 try {

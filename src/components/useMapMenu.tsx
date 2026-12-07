@@ -14,7 +14,7 @@ import { bearingDeg, compass, distanceNm, greatCircle, pointInGeometry } from ".
 import { anchorOf } from "../lib/terrainLayers.ts";
 import { feedbackEnabled } from "../lib/feedback.ts";
 import { MapMenu, formatDM, type MenuAction, type MenuState } from "./MapMenu.tsx";
-import { SectionalModal, type SectionalLayer } from "./SectionalModal.tsx";
+import { hasSectional, SectionalViewer } from "./SectionalChartModal.tsx";
 import { ChartModal } from "./ChartModal.tsx";
 import { ReportDialog } from "./ReportProblem.tsx";
 
@@ -44,7 +44,6 @@ export interface MapMenuOptions {
   terrain?: SiteTerrain[] | null;
   outlines: GeoJSON.FeatureCollection | null;
   meta?: SiteMeta;
-  sectional: SectionalLayer | null;
   onLocation(id: string): void;
   onTerrain(id: string): void;
   /** The terrain feature a DOM element belongs to (its marker), if any. */
@@ -268,7 +267,7 @@ export function useMapMenu(o: MapMenuOptions) {
 
   const elements = (
     <>
-      {menu && <MapMenu menu={menu} meta={o.meta} sectional={!!o.sectional} report={feedbackEnabled()} onAction={onAction} onClose={() => setMenu(null)} />}
+      {menu && <MapMenu menu={menu} meta={o.meta} sectional={hasSectional(o.meta)} report={feedbackEnabled()} onAction={onAction} onClose={() => setMenu(null)} />}
       {measure && (
         <div class="measure-card" role="status" aria-live="polite">
           <div class="measure-text">
@@ -280,7 +279,7 @@ export function useMapMenu(o: MapMenuOptions) {
           <button class="btn" onClick={() => setMeasure(null)}>{measure.to ? "Clear" : "Cancel"}</button>
         </div>
       )}
-      {secAt && o.sectional && <SectionalModal layer={o.sectional} lat={secAt.lat} lon={secAt.lon} title={secAt.title} onClose={() => setSecAt(null)} />}
+      {secAt && o.meta && <SectionalViewer meta={o.meta} lat={secAt.lat} lon={secAt.lon} title={secAt.title} onClose={() => setSecAt(null)} />}
       {chartFor?.chart && o.meta && <ChartModal url={assetUrl(chartFor.chart.path)} title={chartFor.label} subtitle={`Chart Supplement Alaska, effective ${o.meta.chart_supplement.effective}`} onClose={() => setChartFor(null)} />}
       {reportAt && (
         <ReportDialog
