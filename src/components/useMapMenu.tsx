@@ -1,5 +1,5 @@
 /**
- * The map context menu and what it opens, shared by the Map and Terrain pages: right-click (only without a drag,
+ * The map context menu and what it opens, on the Map page: right-click (only without a drag,
  * since right-drag orbits in 3D), a long press on touch screens, or the menu key / Shift+F10. It handles measuring
  * (a great-circle line from a point to the next click or tap), the sectional and Chart Supplement previews and
  * the report form. Everything it shows is computed from site data.
@@ -202,7 +202,13 @@ export function useMapMenu(o: MapMenuOptions) {
   // Close the menu on a press anywhere else.
   useEffect(() => {
     if (!menu) return;
-    const away = (e: Event) => { if (!(e.target as Element).closest?.(".map-menu")) setMenu(null); };
+    const away = (e: Event) => {
+      const t = e.target as Element;
+      if (t.closest?.(".map-menu")) return;
+      setMenu(null);
+      // A press on the map that closes the menu only closes it: the click that follows doesn't open what's under it.
+      if ((e as PointerEvent).button === 0 && t.closest?.(".maplibregl-canvas-container")) suppressUntil.current = Date.now() + 600;
+    };
     document.addEventListener("pointerdown", away, true);
     return () => document.removeEventListener("pointerdown", away, true);
   }, [menu]);

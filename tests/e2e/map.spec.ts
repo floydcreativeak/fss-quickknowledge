@@ -1,21 +1,22 @@
 import { expect, test } from "@playwright/test";
 
-type QkWindow = { __qk?: { map: { loaded(): boolean; queryRenderedFeatures(o: unknown): { properties: { id: string } }[]; project(c: [number, number]): { x: number; y: number }; jumpTo(o: unknown): void } } };
+type QkWindow = { __qk?: { map: { loaded(): boolean; isStyleLoaded(): boolean; queryRenderedFeatures(o: unknown): { properties: { id: string } }[]; project(c: [number, number]): { x: number; y: number }; jumpTo(o: unknown): void } } };
 
 async function waitForPins(page: import("@playwright/test").Page) {
   await page.waitForFunction(() => {
     const m = (window as unknown as QkWindow).__qk?.map;
-    return !!m && m.loaded() && m.queryRenderedFeatures({ layers: ["pins"] }).length > 0;
-  }, null, { timeout: 20_000 });
+    // Pins drawn is enough; waiting for every elevation tile (loaded()) is slow on CI after a zoom.
+    return !!m && m.isStyleLoaded() && m.queryRenderedFeatures({ layers: ["pins"] }).length > 0;
+  }, null, { timeout: 40_000 });
 }
 
-// Map options open on a first visit (tested below); the other tests start with them closed.
+// Filters open on a first visit (tested below); the other tests start with them closed.
 test.beforeEach(async ({ page }, info) => {
   if (info.title.startsWith("first visit")) return;
   await page.addInitScript(() => { try { localStorage.setItem("qk.map.options", "closed"); } catch { /* storage blocked */ } });
 });
 
-test("first visit: map options start open with every facility type and study area checked", async ({ page }) => {
+test("first visit: filters start open with every facility type and study area checked", async ({ page }) => {
   await page.goto("#/map");
   await waitForPins(page);
   const opts = page.locator("#map-options");
@@ -83,16 +84,15 @@ test.setTimeout(60_000); // two projections with settle waits; slow CI runners n
   await page.goto("#/map");
   await waitForPins(page);
   // Attu and Shemya are supplementary locations: show them.
-  await page.getByRole("button", { name: /Map options/ }).click();
+  await page.getByRole("button", { name: "Layers" }).click();
   await page.getByText(/^Supplementary locations/).click();
-  await page.getByRole("button", { name: "Close map options" }).click();
+  await page.keyboard.press("Escape");
   await page.waitForTimeout(500);
   for (const projection of ["Flat", "Globe"]) {
     if (projection === "Globe") {
-      await page.getByRole("button", { name: /Map options/ }).click();
-      await page.waitForTimeout(300);
-      await page.locator("#map-options").getByText("Globe").click();
-      await page.getByRole("button", { name: "Close map options" }).click();
+      await page.getByRole("button", { name: "Flat or globe" }).click();
+      await page.locator("#view-pop").getByText("Globe").click();
+      await page.keyboard.press("Escape");
       await page.waitForTimeout(800);
     }
     await page.evaluate(() => (window as unknown as QkWindow).__qk!.map.jumpTo({ center: [-182, 52.3], zoom: 4.2 }));
@@ -145,7 +145,7 @@ test("map: topographic layer toggles, and you cannot zoom out past Alaska", asyn
   type M = { getLayoutProperty(l: string, p: string): string; getZoom(): number; getMinZoom(): number; zoomTo(z: number, o: unknown): void; getBounds(): { getWest(): number; getEast(): number; getNorth(): number; getSouth(): number } };
   const m = () => (window as unknown as { __qk: { map: M } }).__qk.map;
   expect(await page.evaluate(() => (window as unknown as { __qk: { map: M } }).__qk.map.getLayoutProperty("relief", "visibility"))).toBe("visible");
-  await page.getByRole("button", { name: /Map options/ }).click();
+  await page.getByRole("button", { name: "Layers" }).click();
   await page.getByText("Topographic shading").click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __qk: { map: M } }).__qk.map.getLayoutProperty("relief", "visibility"))).toBe("none");
   await page.evaluate(() => (window as unknown as { __qk: { map: M } }).__qk.map.zoomTo(0, { duration: 0 }));
@@ -172,7 +172,7 @@ test("map: approximate study-area outlines toggle, and hovering an area names it
     await expect(page.locator(".map-tag.area")).toBeVisible();
     await expect(page.locator(".map-tag.area .area-code")).toHaveText(/^\([A-Z]{2}\)$/);
   }
-  await page.getByRole("button", { name: /Map options/ }).click();
+  await page.getByRole("button", { name: "Layers" }).click();
   await page.getByText("Study area outlines (approximate)").click();
   await expect.poll(vis).toBe("none");
 });
@@ -180,8 +180,8 @@ test("map: approximate study-area outlines toggle, and hovering an area names it
 test("globe view stays over Alaska", async ({ page }) => {
   await page.goto("#/map");
   await waitForPins(page);
-  await page.getByRole("button", { name: /Map options/ }).click();
-  await page.locator("#map-options").getByText("Globe").click();
+  await page.getByRole("button", { name: "Flat or globe" }).click();
+  await page.locator("#view-pop").getByText("Globe").click();
   await page.waitForTimeout(500);
   type M = { jumpTo(o: unknown): void; getCenter(): { lng: number; lat: number }; getZoom(): number; getMinZoom(): number };
   const r = await page.evaluate(async () => {
@@ -198,18 +198,18 @@ test("globe view stays over Alaska", async ({ page }) => {
   expect(r.z).toBeGreaterThanOrEqual(r.min - 0.01);
 });
 
-test("base map picker sits on the map, not in the options", async ({ page }) => {
+test("base map picker sits on the map, not in the filters", async ({ page }) => {
   await page.goto("#/map");
   await waitForPins(page);
   type M = { getLayoutProperty(l: string, p: string): string; getLayer(l: string): unknown };
-  await page.locator(".basemap-btn").click();
-  const pop = page.locator(".basemap-pop");
+  await page.getByRole("button", { name: "Base map" }).click();
+  const pop = page.locator("#basemap-pop");
   await expect(pop).toBeVisible();
   await pop.getByText("Streets").click();
   await expect.poll(() => page.evaluate(() => { const m = (window as unknown as { __qk: { map: M } }).__qk.map; return m.getLayer("osm") ? m.getLayoutProperty("osm", "visibility") : "none"; })).toBe("visible");
   await page.keyboard.press("Escape");
   await expect(pop).toHaveCount(0);
-  await page.getByRole("button", { name: /Map options/ }).click();
+  await page.getByRole("button", { name: /Filters/ }).click();
   await expect(page.locator("#map-options").getByText("Base map")).toHaveCount(0);
 });
 
@@ -218,9 +218,9 @@ test("opening and closing panels never resizes the map", async ({ page }) => {
   await waitForPins(page);
   await page.evaluate(() => { const w = window as unknown as { __rs: number; __qk: { map: { on(e: string, f: () => void): void } } }; w.__rs = 0; w.__qk.map.on("resize", () => { w.__rs++; }); });
   const before = await page.locator(".map-wrap").boundingBox();
-  await page.getByRole("button", { name: /Map options/ }).click();
+  await page.getByRole("button", { name: /Filters/ }).click();
   await page.waitForTimeout(400);
-  await page.getByRole("button", { name: "Close map options" }).click();
+  await page.getByRole("button", { name: "Close filters" }).click();
   await page.getByLabel("Search by name, FAA ID or ICAO ID").fill("PANC");
   await page.getByRole("option").first().click();
   await expect(page.locator(".panel")).toBeVisible();
@@ -232,8 +232,8 @@ test("opening and closing panels never resizes the map", async ({ page }) => {
 test("sectional: hidden when zoomed far out, and settles on whole zoom levels", async ({ page }) => {
   await page.goto("#/map");
   await waitForPins(page);
-  await page.locator(".basemap-btn").click();
-  const opt = page.locator(".basemap-pop").getByText("Sectional");
+  await page.getByRole("button", { name: "Base map" }).click();
+  const opt = page.locator("#basemap-pop").getByText("Sectional");
   test.skip(await opt.count() === 0, "sectional layer not published in this build");
   await opt.click();
   await page.keyboard.press("Escape");
@@ -345,6 +345,8 @@ test("right-click: a menu on a location or an empty spot, with the sectional and
 test("long press on a touch screen opens the same menu", async ({ page }, info) => {
   test.skip(!info.project.use.hasTouch, "touch only");
   test.setTimeout(60_000);
+  // Terrain labels off: a tap meant for empty map must not land on one (which opens its panel).
+  await page.addInitScript(() => { try { localStorage.setItem("qk.map.terrain", "[]"); } catch { /* storage blocked */ } });
   await page.goto("#/map");
   await waitForPins(page);
   await expect(page.locator(".page-loading.show")).toHaveCount(0, { timeout: 20_000 });
@@ -365,9 +367,11 @@ test("long press on a touch screen opens the same menu", async ({ page }, info) 
   await page.waitForTimeout(300);
   await expect(menu).toBeVisible();
   await expect(page.locator(".panel")).toHaveCount(0);
-  // A tap elsewhere closes it.
+  // A tap elsewhere closes it, and only closes it (nothing under the finger opens).
   await page.touchscreen.tap(x, y + 40);
   await expect(menu).toBeHidden();
+  await page.waitForTimeout(300);
+  await expect(page.locator(".panel")).toHaveCount(0);
   // Measure: long press, Measure from here, then tap the end point.
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
   await page.waitForTimeout(800);
@@ -379,7 +383,7 @@ test("long press on a touch screen opens the same menu", async ({ page }, info) 
   await expect(card).toContainText(/nm · \d{3}° true/);
 });
 
-test("map menu: a nearest terrain feature opens on the Terrain page", async ({ page }, info) => {
+test("map menu: a nearest terrain feature opens its details", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "right-click needs a mouse");
   test.setTimeout(60_000);
   await page.goto("#/map");
@@ -392,6 +396,45 @@ test("map menu: a nearest terrain feature opens on the Terrain page", async ({ p
   const menu = page.getByRole("menu");
   await expect(menu).toContainText("Nearest terrain features, from here");
   await menu.getByRole("menuitem", { name: /^Mount Susitna peak · \d+ nm NW$/ }).click();
-  await expect(page).toHaveURL(/#\/terrain\?f=mount-susitna$/);
+  await expect(page).toHaveURL(/#\/map\?f=mount-susitna$/);
   await expect(page.locator(".panel").getByRole("heading", { name: "Mount Susitna" })).toBeVisible({ timeout: 20_000 });
+});
+
+test("floating controls: icon buttons that name themselves on hover, one popover at a time", async ({ page }, info) => {
+  await page.goto("#/map");
+  await waitForPins(page);
+  const names = ["Base map", "Layers", "Flat or globe", "2D or 3D"];
+  for (const n of names) await expect(page.getByRole("button", { name: n, exact: true })).toBeVisible();
+  const label = page.getByRole("button", { name: "Layers" }).locator(".fab-label");
+  if (!info.project.use.hasTouch) {
+    expect(await label.evaluate((e) => e.getBoundingClientRect().width)).toBe(0);
+    await page.getByRole("button", { name: "Layers" }).hover();
+    await expect.poll(() => label.evaluate((e) => e.getBoundingClientRect().width)).toBeGreaterThan(20);
+  }
+  await page.getByRole("button", { name: "Layers" }).click();
+  await expect(page.locator("#layers-pop")).toBeVisible();
+  await expect(page.locator("#layers-pop")).toContainText("Mountain ranges");
+  await page.getByRole("button", { name: "Base map" }).click();
+  await expect(page.locator("#layers-pop")).toHaveCount(0);
+  await expect(page.locator("#basemap-pop")).toBeVisible();
+  // The popover fits inside the map.
+  const pop = (await page.locator("#basemap-pop").boundingBox())!, map = (await page.locator(".map-wrap").boundingBox())!;
+  expect(pop.y).toBeGreaterThanOrEqual(map.y);
+  expect(pop.y + pop.height).toBeLessThanOrEqual(map.y + map.height + 1);
+  expect(pop.x).toBeGreaterThanOrEqual(map.x);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#basemap-pop")).toHaveCount(0);
+});
+
+test("old Terrain page links open the map with terrain on and the feature selected", async ({ page }) => {
+  await page.goto("#/terrain?f=rainy-pass");
+  await expect(page).toHaveURL(/#\/map\?f=rainy-pass$/);
+  await expect(page.locator(".panel").getByRole("heading", { name: "Rainy Pass" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.tf[data-id="rainy-pass"]')).toBeAttached();
+  // Choosing a location replaces the feature in the panel.
+  await page.getByLabel("Search by name, FAA ID or ICAO ID").fill("PANC");
+  await page.getByRole("option").first().click();
+  await expect(page.locator(".panel").getByRole("heading", { name: "Ted Stevens Anchorage Intl" })).toBeVisible();
+  await expect(page.locator(".panel")).toHaveCount(1);
+  await expect(page).toHaveURL(/#\/map\?loc=/);
 });
