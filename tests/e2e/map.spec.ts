@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-type QkWindow = { __qk?: { map: { loaded(): boolean; queryRenderedFeatures(o: unknown): { properties: { id: string } }[]; project(c: [number, number]): { x: number; y: number }; jumpTo(o: unknown): void } } };
+type QkWindow = { __qk?: { map: { loaded(): boolean; isStyleLoaded(): boolean; queryRenderedFeatures(o: unknown): { properties: { id: string } }[]; project(c: [number, number]): { x: number; y: number }; jumpTo(o: unknown): void } } };
 
 async function waitForPins(page: import("@playwright/test").Page) {
   await page.waitForFunction(() => {
     const m = (window as unknown as QkWindow).__qk?.map;
-    return !!m && m.loaded() && m.queryRenderedFeatures({ layers: ["pins"] }).length > 0;
-  }, null, { timeout: 20_000 });
+    // Pins drawn is enough; waiting for every elevation tile (loaded()) is slow on CI after a zoom.
+    return !!m && m.isStyleLoaded() && m.queryRenderedFeatures({ layers: ["pins"] }).length > 0;
+  }, null, { timeout: 40_000 });
 }
 
 // Filters open on a first visit (tested below); the other tests start with them closed.
