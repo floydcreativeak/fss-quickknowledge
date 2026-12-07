@@ -9,7 +9,9 @@ import type { Map as MlMap, Marker } from "maplibre-gl";
 import { Icon } from "./Icon.tsx";
 import { reduced } from "../lib/presence.ts";
 import { assetUrl, type SiteMeta } from "../lib/data.ts";
-import { chartPixel, chartsAt, pixelToLngLat, type SectionalChart } from "../lib/sectionalCharts.ts";
+import { CHART_WORLD, chartPixel, chartsAt, chartTile, pixelToLngLat, type SectionalChart } from "../lib/sectionalCharts.ts";
+
+const SHIFT = CHART_WORLD.shift;
 import { SectionalModal } from "./SectionalModal.tsx";
 
 export type SectionalChartsLayer = NonNullable<NonNullable<SiteMeta["map_layers"]>["sectional_charts"]>;
@@ -72,14 +74,17 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
         if (cancelled || !host.current) return;
         const { point, extent } = geom(chart);
         const [w, s, e, n] = extent;
+        const tpl = new URL(assetUrl(`${layer.base}${chart.id}/{z}/{y}/{x}.${layer.format}`), location.href).href.replace(/%7B/g, "{").replace(/%7D/g, "}");
+        const tileRe = new RegExp(`/${chart.id}/(\\d+)/(\\d+)/(\\d+)\\.${layer.format}$`);
+        const focusZoom = chart.max_zoom + SHIFT - 0.5;
         const map = new maplibregl.Map({
           container: host.current,
           style: {
             version: 8,
             sources: {
               chart: {
-                type: "raster", tileSize: layer.tile_size, maxzoom: chart.max_zoom, bounds: extent, attribution: layer.attribution,
-                tiles: [new URL(assetUrl(`${layer.base}${chart.id}/{z}/{y}/{x}.${layer.format}`), location.href).href.replace(/%7B/g, "{").replace(/%7D/g, "}")],
+                type: "raster", tileSize: layer.tile_size, minzoom: SHIFT, maxzoom: chart.max_zoom + SHIFT, bounds: extent, attribution: layer.attribution,
+                tiles: [tpl],
               },
             },
             layers: [
@@ -87,8 +92,14 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
               { id: "chart", type: "raster", source: "chart", paint: { "raster-fade-duration": 0 } },
             ],
           },
-          center: onChart ? point : [(w + e) / 2, (s + n) / 2], zoom: chart.max_zoom - 0.5,
-          maxZoom: chart.max_zoom + 2, renderWorldCopies: false,
+          // The chart sits deeper in the tile world than its own files (see CHART_WORLD): map each request back.
+          transformRequest: (url, kind) => {
+            const m = kind === "Tile" ? tileRe.exec(url) : null;
+            const t = m && chartTile(+m[1], +m[3], +m[2]);
+            return t ? { url: url.replace(tileRe, `/${chart.id}/${t[0]}/${t[2]}/${t[1]}.${layer.format}`) } : { url };
+          },
+          center: onChart ? point : [(w + e) / 2, (s + n) / 2], zoom: focusZoom,
+          maxZoom: chart.max_zoom + SHIFT + 2, renderWorldCopies: false,
           attributionControl: false, dragRotate: false, pitchWithRotate: false,
           // Phones run this on top of the main map, so keep graphics memory low: a small tile cache and at most
           // 2x pixels. (iOS drops the page's WebGL when it runs short, which leaves a frozen, blank map.)
@@ -96,29 +107,27 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
         });
         map.touchZoomRotate.disableRotation();
         map.keyboard.disableRotation();
-        // Keep the middle of the view on the chart image. (maxBounds misplaces the centre for a box this wide.)
-        // The guard stops the clamp and MapLibre's own limits from correcting each other in a loop.
-        let clamping = false;
-        map.on("move", () => {
-          if (clamping) return;
-          const c = map.getCenter();
-          const lng = Math.min(e, Math.max(w, c.lng)), lat = Math.min(n, Math.max(s, c.lat));
-          if (Math.abs(lng - c.lng) < 1e-9 && Math.abs(lat - c.lat) < 1e-9) return;
-          clamping = true;
-          try { map.setCenter([lng, lat]); } finally { clamping = false; }
-        });
-        // If the browser drops the graphics context, say so and offer to reload the chart instead of freezing.
-        map.getCanvas().addEventListener("webglcontextlost", () => { if (!cancelled) setState("error"); });
-        // Zoom out no further than the whole chart.
-        const fitMin = () => {
+        // Zoom out no further than the whole chart, and pan no further than its edges, with MapLibre's own limits
+        // (no move handler of ours, which could fight them). The bounds get a margin so that, zoomed fully out,
+        // they still cover the view and the whole chart shows.
+        const limits = () => {
+          map.setMaxBounds(null);
+          const { clientWidth: vw, clientHeight: vh } = map.getContainer();
+          if (!vw || !vh) return;
           const cam = map.cameraForBounds([[w, s], [e, n]], { padding: 8 });
-          if (cam?.zoom != null) map.setMinZoom(Math.min(cam.zoom, chart.max_zoom));
+          const minZ = Math.min(Math.max(cam?.zoom ?? SHIFT, SHIFT - 1), chart.max_zoom + SHIFT);
+          const k = (layer.tile_size * 2 ** (chart.max_zoom + SHIFT)) / (512 * 2 ** minZ); // image px per screen px
+          const px = Math.max(8 * k, (vw * k - chart.width) / 2 + k), py = Math.max(8 * k, (vh * k - chart.height) / 2 + k);
+          const [bw, bn] = pixelToLngLat(chart, -px, -py, layer.tile_size);
+          const [be, bs] = pixelToLngLat(chart, chart.width + px, chart.height + py, layer.tile_size);
+          map.setMinZoom(minZ);
+          map.setMaxBounds([[bw, bs], [be, bn]]);
         };
-        fitMin();
-        map.on("resize", fitMin);
+        limits();
+        map.on("resize", limits);
         // The dialog is still opening (and sizing) when the map is made
         // so set the opening view again once the map has its real size.
-        const start = () => { map.resize(); fitMin(); map.jumpTo(onChart ? { center: point, zoom: chart.max_zoom - 0.5 } : { center: [(w + e) / 2, (s + n) / 2], zoom: map.getMinZoom() }); };
+        const start = () => { map.resize(); limits(); map.jumpTo(onChart ? { center: point, zoom: focusZoom } : { center: [(w + e) / 2, (s + n) / 2], zoom: map.getMinZoom() }); };
         start();
         map.once("load", start);
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -128,6 +137,8 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
           el.className = "sec-ring";
           ring = new maplibregl.Marker({ element: el }).setLngLat(point).addTo(map);
         }
+        // If the browser drops the graphics context, say so and offer to reload the chart instead of freezing.
+        map.getCanvas().addEventListener("webglcontextlost", () => { if (!cancelled) setState("error"); });
         let loaded = 0, failed = 0;
         map.on("sourcedata", (ev) => { if (ev.sourceId === "chart" && (ev as { tile?: unknown }).tile) loaded++; });
         map.on("error", (ev) => { if ((ev as { sourceId?: string }).sourceId === "chart") failed++; });
@@ -145,7 +156,7 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
   const recentre = () => {
     const map = mapRef.current;
     if (!map || !chart) return;
-    if (onChart) map.easeTo({ center: geom(chart).point, zoom: chart.max_zoom - 0.5 });
+    if (onChart) map.easeTo({ center: geom(chart).point, zoom: chart.max_zoom + SHIFT - 0.5 });
     else map.easeTo({ zoom: map.getMinZoom() });
   };
   const whole = () => { const map = mapRef.current; if (map) map.easeTo({ zoom: map.getMinZoom(), center: (() => { const [w, s, e, n] = geom(chart!).extent; return [(w + e) / 2, (s + n) / 2] as [number, number]; })() }); };

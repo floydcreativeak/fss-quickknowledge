@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
-import { chartPixel, chartsAt, lngLatToPixel, pixelToLngLat, type SectionalChart } from "../../src/lib/sectionalCharts.ts";
+import { CHART_WORLD, chartPixel, chartsAt, chartTile, lngLatToPixel, pixelToLngLat, type SectionalChart } from "../../src/lib/sectionalCharts.ts";
 
 const file = "data/generated/sectional-charts/index.json";
 const idx = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as { charts: SectionalChart[]; tile_size: number } : null;
@@ -32,5 +32,18 @@ describe.skipIf(!idx)("sectional charts", () => {
     const [x, y] = lngLatToPixel(c, lng, lat, idx!.tile_size);
     expect(x).toBeCloseTo(1234, 6);
     expect(y).toBeCloseTo(4321, 6);
+  });
+  it("places the chart in a small patch of the tile world and maps world tiles back to the image's", () => {
+    const c = chart("anchorage");
+    const [w, n] = pixelToLngLat(c, 0, 0, idx!.tile_size);
+    const [e, s] = pixelToLngLat(c, c.width, c.height, idx!.tile_size);
+    expect(e - w).toBeLessThan(180); // MapLibre's maxBounds can't handle anything wider
+    expect(n).toBeLessThan(85);
+    expect(s).toBeGreaterThan(-85);
+    const { shift, block } = CHART_WORLD;
+    expect(chartTile(shift, block, block)).toEqual([0, 0, 0]);
+    expect(chartTile(shift + 2, block * 4 + 3, block * 4 + 1)).toEqual([2, 3, 1]);
+    expect(chartTile(shift + 2, block * 4 + 4, block * 4)).toBeNull(); // past the image's edge
+    expect(chartTile(shift - 1, 1, 1)).toBeNull();
   });
 });

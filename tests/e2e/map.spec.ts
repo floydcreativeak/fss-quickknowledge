@@ -280,7 +280,7 @@ test("location panel opens the whole sectional chart showing that location, and 
   expect(await ringOffset(dlg)).toBeLessThan(4);
   // Zooming far out stops at the whole chart and the viewer still responds (it once could lock up on phones).
   await page.evaluate(`${CHART}.zoomTo(-4, { duration: 0 })`);
-  expect(await page.evaluate(`${CHART}.getZoom()`)).toBeLessThan(2);
+  expect(await page.evaluate(`${CHART}.getZoom() - ${CHART}.getMinZoom()`)).toBeLessThan(0.01);
   await dlg.getByRole("button", { name: "Back to the marked point" }).click();
   await expect.poll(() => ringOffset(dlg)).toBeLessThan(4);
   // A pinch in the dialog never zooms the page itself.
