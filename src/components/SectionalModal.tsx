@@ -54,6 +54,7 @@ export function SectionalModal({ layer, lat, lon, title, onClose }: { layer: Sec
           },
           center, zoom: SECTIONAL_PREVIEW_ZOOM, minZoom: SECTIONAL_MIN_ZOOM, maxZoom: layer.maxzoom + 1,
           maxBounds: ALASKA_MAX_BOUNDS, attributionControl: false, dragRotate: false, pitchWithRotate: false,
+          maxTileCacheSize: 40, maxTileCacheZoomLevels: 2, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0, // low graphics memory on phones
         });
         map.touchZoomRotate.disableRotation();
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");

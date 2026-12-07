@@ -1,3 +1,4 @@
+import { sheetActive } from "../lib/sheet.ts";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { signalPageReady } from "../lib/pageReady.ts";
 import type { Map as MlMap } from "maplibre-gl";
@@ -192,17 +193,31 @@ export function MapPage() {
   useEffect(() => { if (ready) tlRef.current?.setSelected(featureId); }, [featureId, ready, terrain]);
 
   /** Centre a point in the part of the map the panels leave visible. */
-  const focusOn = (lon: number, lat: number, minZoom: number) => {
+  const focusOn = (lon: number, lat: number, minZoom?: number) => {
     const map = mapRef.current;
     if (!map) return;
-    const narrow = window.matchMedia("(max-width: 1023px)").matches && !window.matchMedia("(max-height: 500px) and (min-width: 600px)").matches;
-    // The panel may not be mounted yet, so use the widths the CSS gives it: 360 px on desktop, max(280 px, 42%) in landscape.
-    const w = map.getContainer().clientWidth;
+    // The panel may not be mounted yet, so use the sizes the CSS gives it: 360 px on the right on desktop,
+    // min(340 px, 45%) on the left in landscape, and a bottom sheet (its peek height until it reports one) otherwise.
+    const w = map.getContainer().clientWidth, H = map.getContainer().clientHeight;
     const desktop = window.matchMedia("(min-width: 1024px)").matches;
-    const left = desktop ? (map.getContainer().closest(".map-layout")?.querySelector<HTMLElement>(".map-options")?.offsetWidth ?? 0) : 0;
-    const right = desktop ? 360 : Math.max(280, w * 0.42);
-    map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), minZoom), padding: narrow ? { bottom: map.getContainer().clientHeight * 0.45, top: 0, left: 0, right: 0 } : { top: 0, bottom: 0, left, right } });
+    const left = desktop ? (map.getContainer().closest(".map-layout")?.querySelector<HTMLElement>(".map-options")?.offsetWidth ?? 0) : Math.min(340, w * 0.45) + 8;
+    const padding = sheetActive() ? { bottom: Math.min(sheetH.current || 200, H * 0.75), top: 0, left: 0, right: 0 }
+      : desktop ? { top: 0, bottom: 0, left, right: 360 } : { top: 0, bottom: 0, left, right: 0 };
+    map.easeTo({ center: [lon, lat], zoom: minZoom == null ? map.getZoom() : Math.max(map.getZoom(), minZoom), padding });
   };
+  // Keep the selected point in view above the sheet as it is dragged between heights.
+  const sheetH = useRef(0);
+  const selPoint = useRef<[number, number] | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const h = (e as CustomEvent<number>).detail;
+      if (!h || Math.abs(h - sheetH.current) < 2) { sheetH.current = h; return; }
+      sheetH.current = h;
+      if (selPoint.current) focusOn(selPoint.current[0], selPoint.current[1]);
+    };
+    addEventListener("qk:sheet", on);
+    return () => removeEventListener("qk:sheet", on);
+  }, []);
 
   // Selection: highlight, keep in the URL (#/map?loc=<id> or ?f=<id>), bring into view.
   useEffect(() => {
@@ -212,11 +227,13 @@ export function MapPage() {
   useEffect(() => {
     if (mapRef.current) amRef.current?.setRing(selected);
     const loc = data?.locations.find((l) => l.id === selected);
+    selPoint.current = loc ? [continuousLon(loc.lon), loc.lat] : null;
     if (loc) focusOn(continuousLon(loc.lon), loc.lat, 6);
   }, [selected, ready, data]);
   useEffect(() => {
     const f = terrain?.find((x) => x.id === featureId);
-    if (f && ready) { const [lon, lat] = anchorOf(f); focusOn(continuousLon(lon), lat, 7); }
+    if (f) { const [lon, lat] = anchorOf(f); selPoint.current = [continuousLon(lon), lat]; if (ready) focusOn(continuousLon(lon), lat, 7); }
+    else if (featureId == null && !selected) selPoint.current = null;
   }, [featureId, ready, terrain]);
 
   useEffect(() => { if (ready) amRef.current?.setTopo(topo); }, [topo, ready]);

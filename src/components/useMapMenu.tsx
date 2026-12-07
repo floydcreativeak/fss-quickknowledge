@@ -19,7 +19,15 @@ import { ChartModal } from "./ChartModal.tsx";
 import { ReportDialog } from "./ReportProblem.tsx";
 
 type End = { lat: number; lon: number; label: string | null };
-type Measure = { from: End; to: End | null; live: End | null };
+/** A measured route: the points so far, the pointer's position while adding more, and whether it is finished. */
+type Measure = { points: End[]; live: End | null; done: boolean };
+type Leg = { from: End; to: End; nm: number; brg: number };
+const legsOf = (pts: End[]): Leg[] => pts.slice(1).map((to, i) => {
+  const from = pts[i];
+  return { from, to, nm: distanceNm(from.lat, from.lon, to.lat, to.lon), brg: Math.round(bearingDeg(from.lat, from.lon, to.lat, to.lon)) % 360 };
+});
+const fmtNm = (nm: number) => (nm < 10 ? nm.toFixed(1) : `${Math.round(nm)}`);
+const fmtBrg = (b: number) => `${String(b).padStart(3, "0")}°`;
 
 /** Terrain kinds listed as "nearest terrain" (points people navigate by; ranges, rivers and water are too large). */
 const NEAR_KINDS = new Set(["pass", "peak", "place"]);
@@ -126,15 +134,23 @@ export function useMapMenu(o: MapMenuOptions) {
     const cc = map.getCanvasContainer();
     const local = (cx: number, cy: number) => { const r = map.getContainer().getBoundingClientRect(); return [cx - r.left, cy - r.top] as const; };
 
-    // Measuring: the next click sets the end; until then the line follows the mouse.
+    // Measuring: each click adds a point; the line follows the mouse from the last one. Clicking the last point
+    // again finishes the route.
     map.on("click", (e: MapMouseEvent) => {
       const ms = measureRef.current;
       if (Date.now() < suppressUntil.current) { consumedAt.current = performance.now(); return; }
-      if (ms && !ms.to) { consumedAt.current = performance.now(); setMeasure({ ...ms, to: endAt(e.point.x, e.point.y), live: null }); }
+      if (ms && !ms.done) {
+        consumedAt.current = performance.now();
+        const p = endAt(e.point.x, e.point.y);
+        const last = ms.points[ms.points.length - 1];
+        const lp = map.project([last.lon, last.lat]);
+        if (ms.points.length > 1 && Math.hypot(lp.x - e.point.x, lp.y - e.point.y) < 12) setMeasure({ ...ms, live: null, done: true });
+        else setMeasure({ ...ms, points: [...ms.points, p], live: null });
+      }
     });
     map.on("mousemove", (e: MapMouseEvent) => {
       const ms = measureRef.current;
-      if (ms && !ms.to) setMeasure({ ...ms, live: endAt(e.point.x, e.point.y) });
+      if (ms && !ms.done) setMeasure({ ...ms, live: endAt(e.point.x, e.point.y) });
     });
 
     // Right-click: only without a drag (right-drag orbits in 3D). Some systems fire contextmenu on press, others on release.
@@ -187,16 +203,23 @@ export function useMapMenu(o: MapMenuOptions) {
   };
 
   /** True while a click belongs to the menu or to measuring, so the page shouldn't treat it as a pick. */
-  const skipClick = () => Date.now() < suppressUntil.current || performance.now() - consumedAt.current < 150 || (!!measureRef.current && !measureRef.current.to);
-  const measuring = !!measure && !measure.to;
-  /** A terrain marker tapped while measuring ends the measurement there. */
+  const skipClick = () => Date.now() < suppressUntil.current || performance.now() - consumedAt.current < 150 || (!!measureRef.current && !measureRef.current.done);
+  const measuring = !!measure && !measure.done;
+  /** A terrain marker tapped while measuring adds a point there. */
   const endAtFeature = (f: SiteTerrain) => {
     const ms = measureRef.current;
-    if (!ms || ms.to) return false;
+    if (!ms || ms.done) return false;
     const [lon, lat] = anchorOf(f);
-    setMeasure({ ...ms, to: { lat, lon: continuousLon(lon), label: f.name }, live: null });
+    setMeasure({ ...ms, points: [...ms.points, { lat, lon: continuousLon(lon), label: f.name }], live: null });
     return true;
   };
+  const undo = () => {
+    const ms = measureRef.current;
+    if (!ms) return;
+    if (ms.points.length <= 1) { setMeasure(null); return; }
+    setMeasure({ points: ms.points.slice(0, -1), live: null, done: false });
+  };
+  const finish = () => { const ms = measureRef.current; if (ms && ms.points.length > 1) setMeasure({ ...ms, live: null, done: true }); };
 
   // Close the menu on a press anywhere else.
   useEffect(() => {
@@ -216,27 +239,49 @@ export function useMapMenu(o: MapMenuOptions) {
   useEffect(() => {
     const map = o.amRef.current?.map;
     if (!map || !o.ready) return;
-    const end = measure ? measure.to ?? measure.live : null;
     const fc: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
     if (measure) {
-      fc.features.push({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [measure.from.lon, measure.from.lat] } });
-      if (end) {
-        fc.features.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: greatCircle([measure.from.lon, measure.from.lat], [end.lon, end.lat]) } });
-        fc.features.push({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [end.lon, end.lat] } });
-      }
+      const pts = measure.points;
+      for (const l of legsOf(pts)) fc.features.push({ type: "Feature", properties: { live: false }, geometry: { type: "LineString", coordinates: greatCircle([l.from.lon, l.from.lat], [l.to.lon, l.to.lat]) } });
+      const last = pts[pts.length - 1];
+      if (measure.live && !measure.done) fc.features.push({ type: "Feature", properties: { live: true }, geometry: { type: "LineString", coordinates: greatCircle([last.lon, last.lat], [measure.live.lon, measure.live.lat]) } });
+      for (const p of pts) fc.features.push({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [p.lon, p.lat] } });
     }
     const src = map.getSource("measure") as GeoJSONSource | undefined;
-    if (src) { src.setData(fc); return; }
+    if (src) src.setData(fc);
+    else if (measure) {
+      map.addSource("measure", { type: "geojson", data: fc });
+      map.addLayer({ id: "measure-line", type: "line", source: "measure", filter: ["all", ["==", ["geometry-type"], "LineString"], ["!", ["get", "live"]]], paint: { "line-color": "#c2185b", "line-width": 3 } });
+      map.addLayer({ id: "measure-live", type: "line", source: "measure", filter: ["all", ["==", ["geometry-type"], "LineString"], ["get", "live"]], paint: { "line-color": "#c2185b", "line-width": 2.5, "line-dasharray": [3, 2] } });
+      map.addLayer({ id: "measure-pts", type: "circle", source: "measure", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": "#fff", "circle-stroke-color": "#c2185b", "circle-stroke-width": 2.5 } });
+    }
+    // Each finished leg's distance, at its middle.
+    for (const mk of legMarkers.current) mk.remove();
+    legMarkers.current = [];
     if (!measure) return;
-    map.addSource("measure", { type: "geojson", data: fc });
-    map.addLayer({ id: "measure-line", type: "line", source: "measure", filter: ["==", ["geometry-type"], "LineString"], paint: { "line-color": "#c2185b", "line-width": 2.5, "line-dasharray": [3, 2] } });
-    map.addLayer({ id: "measure-pts", type: "circle", source: "measure", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": "#c2185b", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+    import("maplibre-gl").then(({ Marker }) => {
+      if (measureRef.current !== measure) return;
+      for (const l of legsOf(measure.points)) {
+        const line = greatCircle([l.from.lon, l.from.lat], [l.to.lon, l.to.lat]);
+        const mid = line[Math.floor(line.length / 2)] as [number, number];
+        const el = document.createElement("div");
+        el.className = "leg-tag";
+        el.textContent = `${fmtNm(l.nm)} nm`;
+        legMarkers.current.push(new Marker({ element: el }).setLngLat(mid).addTo(map));
+      }
+    });
   }, [measure, o.ready]);
+  const legMarkers = useRef<{ remove(): void }[]>([]);
 
   // Esc ends measuring.
   useEffect(() => {
     if (!measure) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open], .map-menu")) setMeasure(null); };
+    // Esc finishes a route of two or more points, and otherwise clears it.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector("dialog[open], .map-menu")) return;
+      const ms = measureRef.current;
+      if (ms && !ms.done && ms.points.length > 1) finish(); else setMeasure(null);
+    };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [!!measure]);
@@ -245,6 +290,9 @@ export function useMapMenu(o: MapMenuOptions) {
     const m = menu;
     setMenu(null);
     if (!m) return;
+    // The long press that opened the menu has ended by now, so the next tap on the map counts (a quick tap
+    // after "Measure from here" used to be swallowed).
+    suppressUntil.current = 0;
     const name = m.loc?.label ?? m.feature?.name ?? null;
     const map = o.amRef.current?.map;
     if (a.kind === "details") o.onLocation(a.id);
@@ -252,16 +300,15 @@ export function useMapMenu(o: MapMenuOptions) {
     else if (a.kind === "sectional") setSecAt({ lat: m.lat, lon: m.lon, title: name ?? "Sectional at this point" });
     else if (a.kind === "chart" && m.loc) setChartFor(m.loc);
     else if (a.kind === "zoom") map?.easeTo({ center: [m.lon, m.lat], zoom: Math.min((map.getZoom() ?? 5) + 2, 12) });
-    else if (a.kind === "measure") setMeasure({ from: { lat: m.lat, lon: m.lon, label: name }, to: null, live: null });
+    else if (a.kind === "measure") setMeasure({ points: [{ lat: m.lat, lon: m.lon, label: name }], live: null, done: false });
     else if (a.kind === "report") setReportAt({ lat: m.lat, lon: m.lon, loc: m.loc, feature: m.feature });
   };
 
-  const end = measure ? measure.to ?? measure.live : null;
-  const text = measure && end ? (() => {
-    const nm = distanceNm(measure.from.lat, measure.from.lon, end.lat, end.lon);
-    const brg = Math.round(bearingDeg(measure.from.lat, measure.from.lon, end.lat, end.lon)) % 360;
-    return { nm: nm < 10 ? nm.toFixed(1) : `${Math.round(nm)}`, brg: `${String(brg).padStart(3, "0")}°`, back: `${String((brg + 180) % 360).padStart(3, "0")}°` };
-  })() : null;
+  const legs = measure ? legsOf(measure.points) : [];
+  const liveLeg = measure && !measure.done && measure.live ? legsOf([measure.points[measure.points.length - 1], measure.live])[0] : null;
+  const total = legs.reduce((t, l) => t + l.nm, 0) + (liveLeg?.nm ?? 0);
+  const current = liveLeg ?? legs[legs.length - 1] ?? null;
+  const name = (p: End) => p.label ?? formatDM(p.lat, p.lon);
   const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
   const lonN = (lon: number) => ((lon + 540) % 360) - 180;
 
@@ -269,14 +316,27 @@ export function useMapMenu(o: MapMenuOptions) {
     <>
       {menu && <MapMenu menu={menu} meta={o.meta} sectional={hasSectional(o.meta)} report={feedbackEnabled()} onAction={onAction} onClose={() => setMenu(null)} />}
       {measure && (
-        <div class="measure-card" role="status" aria-live="polite">
+        <div class={`measure-card${measure.done ? " done" : ""}`} role="status" aria-live="polite">
           <div class="measure-text">
-            <span class="muted small">From {measure.from.label ?? formatDM(measure.from.lat, measure.from.lon)}{measure.to ? <> to {measure.to.label ?? formatDM(measure.to.lat, measure.to.lon)}</> : null}</span>
-            {text
-              ? <strong>{text.nm} nm · {text.brg} true <span class="muted small">(back {text.back})</span></strong>
-              : <strong>{coarse ? "Tap" : "Click"} the end point</strong>}
+            {!measure.done && <span class="muted small">From {name(measure.points[0])}{legs.length ? <> · {legs.length} leg{legs.length > 1 ? "s" : ""}</> : null}</span>}
+            {measure.done
+              ? <strong>{fmtNm(total)} nm · {legs.length} leg{legs.length > 1 ? "s" : ""}</strong>
+              : current
+                ? <strong>{(legs.length > 1 || (legs.length === 1 && liveLeg)) && <>{fmtNm(total)} nm total · </>}{liveLeg ? "this leg" : "last leg"} {fmtNm(current.nm)} nm, {fmtBrg(current.brg)} true <span class="muted small">(back {fmtBrg((current.brg + 180) % 360)})</span></strong>
+                : <strong>{coarse ? "Tap" : "Click"} the next point</strong>}
+            {!measure.done && legs.length > 0 && <span class="muted small">{coarse ? "Tap" : "Click"} to add a point, or Finish.</span>}
+            {measure.done && (
+              <ol class="leg-list">
+                {legs.map((l, i) => <li key={i}>{name(l.from)} → {name(l.to)}: <strong>{fmtNm(l.nm)} nm</strong>, {fmtBrg(l.brg)} true</li>)}
+              </ol>
+            )}
           </div>
-          <button class="btn" onClick={() => setMeasure(null)}>{measure.to ? "Clear" : "Cancel"}</button>
+          <div class="measure-btns">
+            {!measure.done && <button class="btn" onClick={undo}>{measure.points.length > 1 ? "Undo" : "Cancel"}</button>}
+            {!measure.done && measure.points.length > 1 && <button class="btn primary" onClick={finish}>Finish</button>}
+            {measure.done && <button class="btn" onClick={() => setMeasure({ ...measure, done: false })}>Add points</button>}
+            {(measure.done || measure.points.length > 1) && <button class="btn" onClick={() => setMeasure(null)}>Clear</button>}
+          </div>
         </div>
       )}
       {secAt && o.meta && <SectionalViewer meta={o.meta} lat={secAt.lat} lon={secAt.lon} title={secAt.title} onClose={() => setSecAt(null)} />}

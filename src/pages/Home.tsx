@@ -6,6 +6,9 @@ import { storage } from "../lib/storage.ts";
 import { SaveOffline } from "../components/SaveOffline.tsx";
 import { InstallApp } from "../components/InstallApp.tsx";
 import appIcon from "../assets/app-icon.svg?raw";
+import { DISCLAIMER } from "../lib/disclaimer.ts";
+import { Icon } from "../components/Icon.tsx";
+import { ThemeButton } from "../components/ThemeButton.tsx";
 import type { SiteLocation } from "../data/types.ts";
 
 /** What each part of the site is for (navigation itself lives in the sidebar and bottom bar). */
@@ -34,6 +37,11 @@ export function Home() {
           <p class="home-tag">Alaska locations, terrain and aircraft, in short study sessions.</p>
         </div>
       </header>
+
+      <p class="disclaimer" role="note">
+        <Icon name="alert" size={16} /><strong>{DISCLAIMER}</strong>
+        {__QK_BUILD__ === "preview" && <span class="badge draft">Preview build: includes drafts</span>}
+      </p>
 
       <p class="home-blurb">
         An unofficial study aid for new Alaska Flight Service trainees. Learn where Alaska's airports and weather
@@ -67,6 +75,8 @@ export function Home() {
         </p>
       )}
       {err && <p class="muted small">Data not built yet.</p>}
+      {/* Phones have no title bar or sidebar, so the theme switch lives here. */}
+      <div class="home-theme"><ThemeButton showLabel /></div>
       {!storage.available() && <p class="muted small">Browser storage is unavailable, so practice progress will not be saved on this device.</p>}
     </div>
   );

@@ -112,10 +112,14 @@ button, .btn, select, input { font: inherit; color: inherit; }
 .collapsed .brand { justify-content: center; padding: 0 0 12px; }
 .sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* The disclaimer is on Home (and every printout), per the owner. */
 .disclaimer {
-  flex: none; font-size: 13px; padding: 6px 16px; background: var(--warn-bg); color: var(--warn-text);
-  border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  font-size: 14px; padding: 8px 12px; margin: 0 0 16px; background: var(--warn-bg); color: var(--warn-text);
+  border-radius: var(--radius-control); display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
 }
+.print-disclaimer { display: none; }
+.menu-fab { display: none; }
+.home-theme { display: none; }
 .content { flex: 1; overflow-y: auto; min-height: 0; }
 .page { max-width: 880px; margin: 0 auto; padding: 24px 24px 48px; }
 .topbar { display: none; }
@@ -138,9 +142,13 @@ button, .btn, select, input { font: inherit; color: inherit; }
 }
 /* Phone: bottom navigation */
 @media (max-width: 767px) {
-  .topbar .menu-btn { display: none; }
+  /* No title bar on phones: the bottom menu is the navigation, and the theme switch is on Home. */
+  .topbar { display: none; }
+  .home-theme { display: block; margin-top: 16px; }
+  /* With no title bar, pages start below the status bar (notch or Dynamic Island). The map runs under it. */
+  .content:not(.route-map) { padding-top: var(--safe-t); }
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(6, 1fr); flex: none; border-top: 1px solid var(--border); background: var(--sidebar);
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: stretch; flex: none; border-top: 1px solid var(--border); background: var(--sidebar);
     padding: 0 var(--safe-r) var(--safe-b) var(--safe-l);
   }
   .bottom-nav a {
@@ -150,7 +158,6 @@ button, .btn, select, input { font: inherit; color: inherit; }
   .bottom-nav a span.label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bottom-nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
   .page { padding: 16px 16px 32px; }
-  .disclaimer { padding: 4px 12px; font-size: 12px; }
 }
 @media (max-width: 767px) {
   /* Phones: pinch to zoom; keep the corner free for the search row. */
@@ -394,7 +401,15 @@ button, .btn, select, input { font: inherit; color: inherit; }
   .map-options .head-close, .panel .head-close { display: none; }
   .legend { bottom: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .panel, .sidebar { animation: none; transition: none; } }
+/* Sheets with resting heights (src/lib/sheet.ts): the height is set inline; the handle and header drag it. */
+.panel.sized { max-height: none; transition: height .26s cubic-bezier(.2,.7,.2,1), transform .28s cubic-bezier(.2,.7,.2,1); }
+.panel.sized.dragging { transition: none; }
+.panel.sized .sheet-handle { position: relative; width: 100%; height: 22px; margin: -8px 0 2px; background: none; cursor: grab; touch-action: none; }
+.panel.sized .sheet-handle::after { content: ""; position: absolute; left: 50%; top: 8px; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--border); }
+.panel.sized .panel-head { touch-action: none; }
+/* While a sheet is up, the floating map buttons step aside (they would sit on top of it). */
+.map-layout:has(.panel.sized) .map-fabs, .map-layout:has(.panel.sized) .maplibregl-ctrl-top-right { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+@media (prefers-reduced-motion: reduce) { .panel, .panel.sized, .sidebar { animation: none; transition: none; } }
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
 
 /* MapLibre controls in theme */
@@ -415,22 +430,23 @@ button, .btn, select, input { font: inherit; color: inherit; }
   .sidebar, .topbar, .bottom-nav, .map-tools, .legend { display: none !important; }
   .shell { display: block; height: auto; }
   .content { overflow: visible; }
-  .disclaimer { border: 1px solid #000; font-weight: 600; }
+  .print-disclaimer { display: block; border: 1px solid #000; font-weight: 600; padding: 4px 8px; margin: 0 0 8px; }
+  .page .disclaimer { display: none; }
 }
 
-/* Short, wide screens (phones in landscape): details sit beside the map, not over it. */
+/* Short, wide screens (phones in landscape): details are a card on the left, under the menu button and search,
+   so the map keeps its full height. */
 @media (max-width: 1023px) and (max-height: 500px) and (min-width: 600px) {
-  /* The panel covers the right of the map; the map itself keeps its size. */
-  .map-layout.has-panel { --or: max(280px, 42%); }
+  .map-layout.has-panel { --ol: calc(min(340px, 45%) + 8px + var(--safe-l)); }
   .map-layout.has-panel .panel {
-    top: 0; left: auto; width: max(280px, 42%); max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid var(--border);
-    box-shadow: none; animation: none;
+    top: calc(60px + var(--safe-t)); bottom: calc(8px + var(--safe-b)); left: calc(8px + var(--safe-l)); right: auto; width: min(340px, 45%); max-height: none;
+    border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: 0 2px 10px rgba(0,0,0,.2); animation: none; overflow: hidden;
   }
-  .map-layout.has-panel .panel.out { transform: translateX(24px); opacity: 0; }
-  .map-layout.has-panel .panel > .sheet-body { padding: 12px calc(12px + var(--safe-r)) 12px 12px; }
+  .map-layout.has-panel .panel.out { transform: translateX(-24px); opacity: 0; }
+  .map-layout.has-panel .panel > .sheet-body { padding: 12px; }
   .map-layout.has-panel .sheet-handle { display: none; }
   /* The close button stays pinned to the panel's top corner while its content scrolls. */
-  .map-layout.has-panel .panel > .sheet-close { top: 8px; right: calc(8px + var(--safe-r)); z-index: 1; }
+  .map-layout.has-panel .panel > .sheet-close { top: 8px; right: 8px; z-index: 1; }
   .map-layout.has-panel .panel .panel-head { padding-right: 48px; }
 }
 
@@ -491,22 +507,35 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
 
 .quiz { position: relative; height: 100%; min-height: 380px; }
 .quiz .map { position: absolute; inset: 0; }
-.quiz-card {
-  position: absolute; z-index: 3; left: 12px; right: 68px; top: 12px; max-width: 460px; background: var(--surface);
-  border: 1px solid var(--border); border-radius: var(--radius-card); padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+/* Map quiz: a prompt pill along the top and an answer tray along the bottom; the map fits the target into the
+   space between them. */
+.quiz-top {
+  position: absolute; z-index: 3; top: 12px; left: 12px; right: 12px; margin: 0 auto; max-width: 560px; display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 4px 4px 4px 16px; box-shadow: 0 2px 8px rgba(0,0,0,.14);
 }
-.quiz-card .prompt { font-size: 1.15rem; font-weight: 650; }
-.quiz-card .options { display: grid; gap: 6px; margin-top: 8px; }
-.quiz-card .options .btn { justify-content: flex-start; text-align: left; }
+.quiz-prompt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.quiz-prompt .prompt { font-size: 1.05rem; font-weight: 650; line-height: 1.25; }
+.quiz-prompt .kind { font-weight: 400; font-size: .85rem; }
+.quiz-count { font-size: 12px; }
+.quiz-tray {
+  position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(12px + var(--safe-b)); margin: 0 auto; max-width: 560px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 10px; box-shadow: 0 -2px 12px rgba(0,0,0,.14);
+}
+.quiz-tray .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.quiz-tray .options .btn { flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 0; min-height: 52px; padding: 6px 10px; }
+.quiz-tray .opt-name { font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.quiz-tray .opt-kind { font-size: 12px; }
+.quiz-result { display: flex; gap: 8px; align-items: center; }
+.quiz-tray .options + .quiz-result { margin-top: 8px; }
+.quiz-result .feedback { flex: 1; margin: 0; }
+.quiz-result .btn { flex: none; }
 .feedback { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-control); margin-top: 8px; font-weight: 500; }
 .feedback.good { background: var(--good-bg); color: var(--good); }
 .feedback.bad { background: var(--bad-bg); color: var(--bad); }
 @media (max-width: 767px) {
   .practice-head { padding: 12px 16px 0; }
-  .quiz-card { right: 12px; max-width: none; }
 }
 @media (max-height: 500px) and (min-width: 600px) {
-  .quiz-card { max-width: 360px; padding: 8px 12px; }
   .flashcard { min-height: 160px; padding: 12px; }
 }
 
@@ -514,7 +543,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
 .sheets { display: grid; gap: 16px; margin-top: 16px; }
 .sheets .sheet { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
 @media print {
-  body:has(.print-page) .disclaimer, .print-controls, .tabs, .practice-head { display: none !important; }
+  body:has(.print-page) .print-disclaimer, .print-controls, .tabs, .practice-head { display: none !important; }
   .print-page { padding: 0 !important; margin: 0 !important; max-width: none !important; }
   .practice, .practice-body, .main, .content { height: auto !important; overflow: visible !important; display: block !important; }
   .sheets { display: block; margin: 0; gap: 0; }
@@ -575,7 +604,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
 .ic-code .val { font-size: 34pt; font-weight: 600; letter-spacing: .04em; }
 .ic-foot { position: absolute; left: 0; right: 0; bottom: .16in; text-align: center; font-size: 8pt; color: #333; font-family: var(--font); }
 @media print {
-  body:has(.ic-wrap) .disclaimer { display: none !important; }
+  body:has(.ic-wrap) .print-disclaimer { display: none !important; }
   .ic-wrap { padding: 0 !important; }
   .ic-pages { display: block; margin: 0; }
   .ic-page { border: 0; zoom: 1 !important; break-after: page; page-break-after: always; }
@@ -618,6 +647,8 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
 .zoom-seg .icon-btn:disabled { opacity: .4; cursor: default; }
 @media (max-width: 600px) {
   .chart-modal { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+  /* Full-screen dialogs keep their header and controls clear of the notch, Dynamic Island and home bar. */
+  .chart-modal > .chart-modal-inner { padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
   .hide-narrow { display: none; }
   .chart-modal-body { padding: 6px; }
 }
@@ -628,6 +659,11 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
 .sectional-body { padding: 0; position: relative; overflow: hidden; }
 .sectional-map { position: absolute; inset: 0; }
 .sectional-status { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; padding: 6px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-control); box-shadow: 0 2px 6px rgba(0,0,0,.14); z-index: 2; max-width: calc(100% - 24px); }
+.sectional-status p { margin: 0 0 6px; }
+.sectional-status .btn { min-height: 44px; }
+/* A pinch inside a dialog zooms the map, never the page: a page zoomed in under a modal can't be zoomed back
+   out in a home-screen app. */
+.chart-modal { touch-action: pan-x pan-y; }
 .sec-ring { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #c2185b; box-shadow: 0 0 0 2px rgba(255,255,255,.85), inset 0 0 0 2px rgba(255,255,255,.85); pointer-events: none; }
 /* Zoom buttons stay at the top (phones move the main map's to the bottom), clear of the attribution. */
 .sectional-map .maplibregl-ctrl-top-right { top: 0; bottom: auto; }
@@ -668,7 +704,15 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
 }
 .measure-card .measure-text { display: grid; gap: 1px; min-width: 0; }
 .measure-card .measure-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-height: 500px) { .measure-card { top: 62px; } }
+.measure-card { flex-wrap: wrap; }
+.measure-card .measure-text > strong { white-space: normal; }
+.measure-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.measure-card.done { align-items: flex-start; }
+.leg-list { margin: 4px 0 0; padding-left: 20px; font-size: 13px; max-height: 120px; overflow-y: auto; white-space: normal !important; }
+.leg-list li { overflow-wrap: anywhere; }
+.leg-tag { background: var(--surface); color: var(--text); border: 1px solid #c2185b; border-radius: 6px; padding: 1px 5px; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+@media (max-height: 500px) { .measure-card { top: calc(62px + var(--safe-t)); } }
+@media (max-width: 767px) { .measure-card { top: calc(64px + var(--safe-t)); width: calc(100% - 24px); } }
 /* A long press opens our menu: no iOS callout or text selection on the map. */
 .map-wrap .maplibregl-canvas-container { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .map-layout.measuring .maplibregl-canvas-container.maplibregl-interactive { cursor: crosshair; }
@@ -859,3 +903,48 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
 .sec-tools { display: flex; gap: 4px; margin-left: auto; }
 .sec-off { flex-basis: 100%; }
 @media (max-width: 600px) { .sec-bar { padding: 6px 12px; } }
+
+/* ---- Phone chrome (kept last so it overrides the map rules above) -------- */
+@media (max-width: 767px) {
+  /* With no title bar the map runs under the status bar: its search row starts below it. */
+  .map-layout .map-tools { top: calc(12px + var(--safe-t)); right: calc(12px + var(--safe-r)); left: calc(12px + var(--safe-l)); }
+}
+/* Phones in landscape: no title bar or bottom menu. A round menu button at top left opens the sidebar,
+   clear of the notch or Dynamic Island on either side. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .topbar, .bottom-nav { display: none !important; }
+  .menu-fab {
+    display: flex; align-items: center; justify-content: center; position: fixed; z-index: 30;
+    top: calc(8px + var(--safe-t)); left: calc(8px + var(--safe-l)); width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer; padding: 0;
+  }
+  .menu-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .home-theme { display: block; margin-top: 16px; }
+  /* Pages leave room for the button; the map puts its search row beside it. */
+  .content:not(.route-map) { padding: calc(52px + var(--safe-t)) var(--safe-r) 0 var(--safe-l); }
+  .map-layout .map-tools { top: calc(8px + var(--safe-t)); left: calc(60px + var(--safe-l)); right: calc(60px + var(--safe-r)); margin-left: 0; }
+  .map-layout .map-wrap .maplibregl-ctrl-top-right { right: var(--safe-r); top: var(--safe-t); }
+  .map-layout .map-fabs { right: calc(12px + var(--safe-r) + var(--or)); }
+  .save-pill { bottom: calc(16px + var(--safe-b)); }
+}
+
+/* During a map quiz on phones, the map takes the whole screen: no bottom menu, no Practice tabs, and it runs
+   under the status bar (the prompt sits below it). */
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .shell:has(.quiz) .bottom-nav { display: none; }
+  .practice:has(.quiz) .practice-head { display: none; }
+  .content.route-practice:has(.quiz) { padding: 0; }
+  .quiz-top { top: calc(8px + var(--safe-t)); left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); }
+  .quiz-tray { left: calc(12px + var(--safe-l)); right: calc(12px + var(--safe-r)); }
+  /* Zoom buttons and the map credits go to the right, under the prompt, clear of the answer tray. */
+  .quiz .maplibregl-ctrl-top-right { top: calc(64px + var(--safe-t)); bottom: auto; right: var(--safe-r); }
+  .quiz .maplibregl-ctrl-bottom-right { top: calc(164px + var(--safe-t)); bottom: auto; right: var(--safe-r); }
+}
+/* Landscape: the prompt sits beside the menu button; the tray is narrower so the map keeps its middle. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .quiz-top { left: calc(60px + var(--safe-l)); right: calc(60px + var(--safe-r)); }
+  .quiz-tray { padding: 8px; }
+  .quiz-tray .options .btn { min-height: 44px; }
+  .quiz .maplibregl-ctrl-top-right { top: var(--safe-t); }
+  .quiz .maplibregl-ctrl-bottom-right { top: calc(100px + var(--safe-t)); }
+}

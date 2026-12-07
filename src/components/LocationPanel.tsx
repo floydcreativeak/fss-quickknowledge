@@ -8,6 +8,7 @@ import { AreaName } from "./AreaName.tsx";
 import { ChartModal } from "./ChartModal.tsx";
 import { hasSectional, SectionalViewer } from "./SectionalChartModal.tsx";
 import { useState } from "preact/hooks";
+import { useSheet } from "../lib/sheet.ts";
 
 /** Detail panel: name, codes, area and cue first, then the Chart Supplement link. */
 export function LocationPanel({ loc, meta, onClose, phase = "in" }: { loc: SiteLocation; meta: SiteMeta; onClose: () => void; phase?: "in" | "out" }) {
@@ -17,12 +18,13 @@ export function LocationPanel({ loc, meta, onClose, phase = "in" }: { loc: SiteL
   const sectional = hasSectional(meta);
   const secDraft = (meta.map_layers?.sectional_charts ?? meta.map_layers?.sectional)?.status !== "approved";
   const state = loc.chart ? chartState(meta.chart_supplement, today) : null;
+  const sh = useSheet(onClose);
   return (
-    <aside class={`panel ${phase}`} aria-labelledby="panel-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
+    <aside ref={sh.ref} style={sh.style} class={`panel ${phase}${sh.active ? " sized" : ""}${sh.dragging ? " dragging" : ""}`} data-detent={sh.active ? sh.detent : undefined} aria-labelledby="panel-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
           <button class="sheet-close" onClick={onClose} aria-label="Close details"><Icon name="x" /></button>
           <div class="sheet-body">
-      <div class="sheet-handle" aria-hidden="true" />
-      <div class="panel-head">
+      <div class="sheet-handle" aria-hidden="true" {...sh.grip} />
+      <div class="panel-head" {...sh.grip}>
         <div>
           <h2 id="panel-title">{loc.label}</h2>
           <div class="muted">{FACILITY_LABEL[loc.facility_type]}</div>
@@ -38,7 +40,7 @@ export function LocationPanel({ loc, meta, onClose, phase = "in" }: { loc: SiteL
           {loc.icao_id && <div class="code-box"><span class="lbl">ICAO ID</span><span class="val">{loc.icao_id}</span></div>}
         </div>
       )}
-      <dl class="kv">
+      <dl class="kv" data-peek>
         <dt>Study area</dt>
         <dd>{loc.study_area ? <AreaName code={loc.study_area} meta={meta} /> : <span class="muted">Not assigned yet</span>}</dd>
         {loc.cue && <><dt>Approximate location</dt><dd>{loc.cue}</dd></>}
