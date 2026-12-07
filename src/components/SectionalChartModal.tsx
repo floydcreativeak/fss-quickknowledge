@@ -36,6 +36,7 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
   const chart = layer.charts.find((c) => c.id === chartId) ?? layer.charts[0];
   const onChart = covering.some((r) => r.chart.id === chart?.id);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [attempt, setAttempt] = useState(0); // bumped by "Try again" to rebuild the map
   const [closing, setClosing] = useState(false);
   const close = () => { if (closing) return; setClosing(true); window.setTimeout(() => dlg.current?.close(), reduced() ? 0 : 180); };
   const today = new Date().toISOString().slice(0, 10);
@@ -89,15 +90,25 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
           center: onChart ? point : [(w + e) / 2, (s + n) / 2], zoom: chart.max_zoom - 0.5,
           maxZoom: chart.max_zoom + 2, renderWorldCopies: false,
           attributionControl: false, dragRotate: false, pitchWithRotate: false,
+          // Phones run this on top of the main map, so keep graphics memory low: a small tile cache and at most
+          // 2x pixels. (iOS drops the page's WebGL when it runs short, which leaves a frozen, blank map.)
+          maxTileCacheSize: 40, maxTileCacheZoomLevels: 2, pixelRatio: Math.min(devicePixelRatio || 1, 2), fadeDuration: 0,
         });
         map.touchZoomRotate.disableRotation();
         map.keyboard.disableRotation();
         // Keep the middle of the view on the chart image. (maxBounds misplaces the centre for a box this wide.)
+        // The guard stops the clamp and MapLibre's own limits from correcting each other in a loop.
+        let clamping = false;
         map.on("move", () => {
+          if (clamping) return;
           const c = map.getCenter();
           const lng = Math.min(e, Math.max(w, c.lng)), lat = Math.min(n, Math.max(s, c.lat));
-          if (lng !== c.lng || lat !== c.lat) map.setCenter([lng, lat]);
+          if (Math.abs(lng - c.lng) < 1e-9 && Math.abs(lat - c.lat) < 1e-9) return;
+          clamping = true;
+          try { map.setCenter([lng, lat]); } finally { clamping = false; }
         });
+        // If the browser drops the graphics context, say so and offer to reload the chart instead of freezing.
+        map.getCanvas().addEventListener("webglcontextlost", () => { if (!cancelled) setState("error"); });
         // Zoom out no further than the whole chart.
         const fitMin = () => {
           const cam = map.cameraForBounds([[w, s], [e, n]], { padding: 8 });
@@ -129,7 +140,7 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
       }
     })();
     return () => { cancelled = true; ring?.remove(); mapRef.current?.remove(); mapRef.current = null; };
-  }, [chart?.id]);
+  }, [chart?.id, attempt]);
 
   const recentre = () => {
     const map = mapRef.current;
@@ -183,7 +194,12 @@ export function SectionalChartModal({ layer, lat, lon, title, onClose }: { layer
         <div class="chart-modal-body sectional-body">
           <div ref={host} class="sectional-map" role="region" aria-label={`${chart?.name ?? ""} sectional chart`} />
           {state === "loading" && <p class="muted sectional-status" role="status">Loading the chart…</p>}
-          {state === "error" && <p class="sectional-status" role="alert">The chart couldn't be loaded. Check the connection, or use the FAA charts page.</p>}
+          {state === "error" && (
+            <div class="sectional-status" role="alert">
+              <p>The chart couldn't be shown. Check the connection, or use the FAA charts page.</p>
+              <button class="btn" onClick={() => setAttempt((a) => a + 1)}>Try again</button>
+            </div>
+          )}
         </div>
       </div>
     </dialog>

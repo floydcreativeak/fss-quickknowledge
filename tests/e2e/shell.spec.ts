@@ -25,15 +25,25 @@ async function smallTargets(page: Page) {
 }
 
 for (const r of ROUTES) {
-  test(`/${r || "home"}: disclaimer, navigation, no sideways scroll, touch targets`, async ({ page }, info) => {
+  test(`/${r || "home"}: navigation, disclaimer on Home only, no sideways scroll, touch targets`, async ({ page }, info) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`#/${r}`);
-    await expect(page.getByText(DISCLAIMER).first()).toBeVisible();
-    const w = info.project.use.viewport!.width;
+    // Per the owner, the disclaimer is on Home (and printouts), not on every screen.
+    if (!r) await expect(page.locator(".page .disclaimer")).toContainText(DISCLAIMER);
+    else await expect(page.locator(".disclaimer")).toHaveCount(0);
+    const w = info.project.use.viewport!.width, h = info.project.use.viewport!.height;
     if (w >= 1024) await expect(page.locator(".sidebar")).toBeInViewport();
-    else if (w >= 768) await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
-    else await expect(page.locator(".bottom-nav")).toBeVisible();
+    else if (h <= 500 && w > h) {
+      // Phones in landscape: no title bar or bottom menu, a round menu button instead.
+      await expect(page.locator(".menu-fab")).toBeVisible();
+      await expect(page.locator(".bottom-nav")).toBeHidden();
+      await expect(page.locator(".topbar")).toBeHidden();
+    } else if (w >= 768) await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+    else {
+      await expect(page.locator(".bottom-nav")).toBeVisible();
+      await expect(page.locator(".topbar")).toBeHidden();
+    }
     await noHorizontalScroll(page);
     expect(await smallTargets(page)).toEqual([]);
     expect(errors).toEqual([]);
@@ -48,6 +58,37 @@ test("tablet portrait menu opens and navigates", async ({ page }, info) => {
   await page.locator(".sidebar").getByRole("link", { name: "Reference" }).click();
   await expect(page.getByRole("heading", { name: "Reference" })).toBeVisible();
   await expect(page.locator(".sidebar")).toBeHidden();
+});
+
+test("phone bottom menu: five equal items spanning the full width", async ({ page }, info) => {
+  test.skip(info.project.use.viewport!.width >= 768, "phones only");
+  await page.goto("#/");
+  const boxes = await page.locator(".bottom-nav a").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, w: r.width })));
+  expect(boxes).toHaveLength(5);
+  const vw = page.viewportSize()!.width;
+  for (const b of boxes) expect(Math.abs(b.w - vw / 5)).toBeLessThan(1.5);
+  expect(boxes[0].x).toBeLessThan(1);
+  expect(boxes[4].x + boxes[4].w).toBeGreaterThan(vw - 1);
+});
+
+test("landscape phone: the round menu button opens the menu", async ({ page }, info) => {
+  const { width: w, height: h } = info.project.use.viewport!;
+  test.skip(!(h <= 500 && w > h && w < 1024), "phones in landscape only");
+  await page.goto("#/reference");
+  await page.locator(".menu-fab").click();
+  await page.locator(".sidebar").getByRole("link", { name: "Aircraft" }).click();
+  await expect(page.getByRole("heading", { name: "Aircraft", level: 1 })).toBeVisible();
+  // The page starts below the button.
+  const fab = (await page.locator(".menu-fab").boundingBox())!;
+  const head = (await page.getByRole("heading", { name: "Aircraft", level: 1 }).boundingBox())!;
+  expect(head.y).toBeGreaterThan(fab.y + fab.height - 1);
+});
+
+test("printouts carry the disclaimer", async ({ page }) => {
+  await page.goto("#/reference");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".print-disclaimer")).toBeVisible();
+  await expect(page.locator(".print-disclaimer")).toHaveText(DISCLAIMER);
 });
 
 test("theme switch cycles device → light → dark and changes colours", async ({ page }) => {

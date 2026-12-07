@@ -278,6 +278,13 @@ test("location panel opens the whole sectional chart showing that location, and 
   await page.waitForFunction(`!!${CHART}?.loaded()`);
   await expect(dlg.locator(".sec-ring")).toBeVisible();
   expect(await ringOffset(dlg)).toBeLessThan(4);
+  // Zooming far out stops at the whole chart and the viewer still responds (it once could lock up on phones).
+  await page.evaluate(`${CHART}.zoomTo(-4, { duration: 0 })`);
+  expect(await page.evaluate(`${CHART}.getZoom()`)).toBeLessThan(2);
+  await dlg.getByRole("button", { name: "Back to the marked point" }).click();
+  await expect.poll(() => ringOffset(dlg)).toBeLessThan(4);
+  // A pinch in the dialog never zooms the page itself.
+  expect(await dlg.evaluate((d) => getComputedStyle(d).touchAction)).toBe("pan-x pan-y");
   // Another chart showing the point can be picked; one that doesn't show it opens whole, without a ring.
   await dlg.locator(".sec-pick select").selectOption("nome");
   await expect(dlg).toContainText("This chart doesn't show the point.");
@@ -330,13 +337,23 @@ test("right-click: a menu on a location or an empty spot, with the sectional and
   await page.mouse.click(box.x + q.x, box.y + q.y, { button: "right" });
   await menu.getByRole("menuitem", { name: "Measure from here" }).click();
   const card = page.locator(".measure-card");
-  await expect(card).toContainText("the end point");
+  await expect(card).toContainText("Click the next point");
   await page.mouse.move(box.x + p.x + 4, box.y + p.y + 3);
-  await expect(card).toContainText(/nm · 0\d\d° true/);
+  await expect(card).toContainText(/this leg [\d.]+ nm, 0\d\d° true/);
   await page.mouse.click(box.x + p.x + 4, box.y + p.y + 3);
-  await expect(card).toContainText("to Ted Stevens Anchorage Intl");
-  const t = await card.innerText();
-  const nm = Number(/([\d.]+) nm/.exec(t)![1]);
+  await expect(card).toContainText("1 leg");
+  // A second leg back to the start, then Undo removes it.
+  await page.mouse.click(box.x + q.x + 60, box.y + q.y + 40);
+  await expect(card).toContainText("2 legs");
+  await expect(card).toContainText(/[\d.]+ nm total/);
+  await expect(page.locator(".leg-tag")).toHaveCount(2);
+  await card.getByRole("button", { name: "Undo" }).click();
+  await expect(card).toContainText("1 leg");
+  await card.getByRole("button", { name: "Finish" }).click();
+  await expect(card).toContainText(/nm · 1 leg/);
+  await expect(card.locator(".leg-list")).toContainText("→ Ted Stevens Anchorage Intl");
+  const t = await card.locator(".leg-list").innerText();
+  const nm = Number(/Intl: ([\d.]+) nm/.exec(t)![1]);
   expect(nm).toBeGreaterThan(9);
   expect(nm).toBeLessThan(14);
   // Measuring didn't open the location's details, and Clear ends it.
@@ -399,9 +416,11 @@ test("long press on a touch screen opens the same menu", async ({ page }, info) 
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await menu.getByRole("menuitem", { name: "Measure from here" }).tap();
   const card = page.locator(".measure-card");
-  await expect(card).toContainText("Tap the end point");
+  await expect(card).toContainText("Tap the next point");
   await page.touchscreen.tap(x + 40, y + 30);
-  await expect(card).toContainText(/nm · \d{3}° true/);
+  await expect(card).toContainText(/last leg [\d.]+ nm, \d{3}° true/);
+  await card.getByRole("button", { name: "Finish" }).tap();
+  await expect(card).toContainText(/nm · 1 leg/);
 });
 
 test("map menu: a nearest terrain feature opens its details", async ({ page }, info) => {
@@ -458,4 +477,33 @@ test("old Terrain page links open the map with terrain on and the feature select
   await expect(page.locator(".panel").getByRole("heading", { name: "Ted Stevens Anchorage Intl" })).toBeVisible();
   await expect(page.locator(".panel")).toHaveCount(1);
   await expect(page).toHaveURL(/#\/map\?loc=/);
+});
+
+test("bottom sheet: opens at peek, the handle steps it up, and the map buttons step aside", async ({ page }, info) => {
+  const { width: w, height: h } = info.project.use.viewport!;
+  test.skip(w >= 1024 || (h <= 500 && w >= 600), "bottom sheets are for narrow portrait screens");
+  await page.goto("#/map?loc=ted-stevens-anchorage-international");
+  await waitForPins(page);
+  const panel = page.locator(".panel.sized");
+  await expect(panel).toHaveAttribute("data-detent", "peek");
+  await expect(panel.getByRole("heading", { name: "Ted Stevens Anchorage Intl" })).toBeInViewport();
+  await expect(page.locator(".map-fabs")).toBeHidden();
+  const height = () => panel.evaluate((e) => e.getBoundingClientRect().height);
+  const peek = await height();
+  await panel.locator(".sheet-handle").click();
+  await expect(panel).toHaveAttribute("data-detent", "half");
+  await page.waitForTimeout(400);
+  const half = await height();
+  expect(half).toBeGreaterThan(peek + 40);
+  await panel.locator(".sheet-handle").click();
+  await expect(panel).toHaveAttribute("data-detent", "full");
+  await page.waitForTimeout(400);
+  expect(await height()).toBeGreaterThan(half);
+  // The search row stays visible above a full sheet, and the close button still works.
+  const search = (await page.locator(".map-search").boundingBox())!;
+  const top = (await panel.boundingBox())!.y;
+  expect(search.y + search.height).toBeLessThan(top);
+  await page.getByRole("button", { name: "Close details" }).first().click();
+  await expect(page.locator(".panel")).toHaveCount(0);
+  await expect(page.locator(".map-fabs")).toBeVisible();
 });

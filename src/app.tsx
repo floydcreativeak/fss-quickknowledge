@@ -1,7 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { href, useRoute, type Route } from "./lib/router.ts";
 import { reduced } from "./lib/presence.ts";
-import { applyTheme, getThemePref, type ThemePref } from "./lib/theme.ts";
 import { storage } from "./lib/storage.ts";
 import { Icon, type IconName } from "./components/Icon.tsx";
 import { Home } from "./pages/Home.tsx";
@@ -12,6 +11,7 @@ import { AircraftPage } from "./pages/AircraftPage.tsx";
 
 import { DISCLAIMER } from "./lib/disclaimer.ts";
 import { SaveProgressPill } from "./components/SaveOffline.tsx";
+import { ThemeButton } from "./components/ThemeButton.tsx";
 
 const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: "home", label: "Home", icon: "home" },
@@ -20,21 +20,6 @@ const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: "aircraft", label: "Aircraft", icon: "plane" },
   { route: "reference", label: "Reference", icon: "book" },
 ];
-
-const THEME_NEXT: Record<ThemePref, ThemePref> = { system: "light", light: "dark", dark: "system" };
-const THEME_ICON: Record<ThemePref, IconName> = { system: "desktop", light: "sun", dark: "moon" };
-const THEME_LABEL: Record<ThemePref, string> = { system: "Theme: device", light: "Theme: light", dark: "Theme: dark" };
-
-function ThemeButton({ showLabel }: { showLabel?: boolean }) {
-  const [pref, setPref] = useState<ThemePref>(getThemePref);
-  const next = () => { const n = THEME_NEXT[pref]; applyTheme(n); setPref(n); };
-  return (
-    <button class={showLabel ? "btn" : "icon-btn"} onClick={next} aria-label={`${THEME_LABEL[pref]}. Switch to ${THEME_NEXT[pref]}.`} title={THEME_LABEL[pref]}>
-      <Icon name={THEME_ICON[pref]} />
-      {showLabel && <span class="label">{THEME_LABEL[pref]}</span>}
-    </button>
-  );
-}
 
 const MAX_WAIT: Partial<Record<Route, number>> = { map: 8000 };
 
@@ -102,16 +87,17 @@ export function App() {
       </nav>
       {drawer && <div aria-hidden="true" style="position:fixed;inset:0;z-index:39" onClick={() => setDrawer(false)} />}
       <div class="main">
+        {/* Tablets: a title bar with the menu. Phones in portrait have none (the bottom menu is the navigation);
+            phones in landscape get a round menu button floating at top left instead. */}
         <header class="topbar">
           <button class="icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Open menu" aria-controls="sidebar" aria-expanded={drawer}><Icon name="menu" /></button>
           <strong>Quick Knowledge</strong>
           <ThemeButton />
         </header>
-        <div class="disclaimer" role="note">
-          <Icon name="alert" size={16} /><span><strong>{DISCLAIMER}</strong></span>
-          {__QK_BUILD__ === "preview" && <span class="badge draft">Preview build: includes drafts</span>}
-        </div>
-        <main class="content" id="main" style={route === "map" || route === "practice" ? "overflow:hidden" : undefined} aria-busy={loading}>
+        <button class="menu-fab" onClick={() => setDrawer(true)} aria-label="Open menu" aria-controls="sidebar" aria-expanded={drawer}><Icon name="menu" /></button>
+        {/* Per the owner (2026-12-07), the disclaimer is shown on Home, and on every printout (not on other screens). */}
+        <div class="print-disclaimer" aria-hidden="true">{DISCLAIMER}</div>
+        <main class={`content route-${route}`} id="main" style={route === "map" || route === "practice" ? "overflow:hidden" : undefined} aria-busy={loading}>
           <div class={`route${loading ? " is-loading" : ""}`} key={route}>{page}</div>
           <div class={`page-loading${loading ? " show" : ""}`} role={loading ? "status" : undefined} aria-hidden={!loading}>
             {loading && <><span class="spinner" aria-hidden="true" /><span>Loading…</span></>}

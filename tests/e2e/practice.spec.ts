@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-type QkWindow = { __qk?: { map: { loaded(): boolean; project(c: [number, number]): { x: number; y: number }; getContainer(): HTMLElement; queryRenderedFeatures(o: unknown): unknown[] } } };
+type QkWindow = { __qk?: { map: { loaded(): boolean; project(c: [number, number]): { x: number; y: number }; getContainer(): HTMLElement; isMoving(): boolean; queryRenderedFeatures(o: unknown): unknown[] } } };
 
 async function startCards(page: Page, opts: { reverse?: boolean } = {}) {
   await page.goto("#/practice");
@@ -78,7 +78,7 @@ test("map quiz Find it: tapping the right pin is marked correct", async ({ page 
   await page.goto("#/practice?tab=map");
   await page.getByRole("button", { name: "Start" }).click();
   await waitMap(page);
-  const prompt = page.locator(".quiz-card .prompt");
+  const prompt = page.locator(".quiz-top .prompt");
   const name = (await prompt.textContent())!;
   const id = await prompt.getAttribute("data-target");
   const data = await page.evaluate(() => fetch("data/locations.json").then((r) => r.json()));
@@ -94,6 +94,31 @@ test("map quiz Find it: tapping the right pin is marked correct", async ({ page 
   await expect(prompt).not.toHaveText(name);
 });
 
+test("map quiz Find it: a wrong pin draws a line to the right one and says how far off it was", async ({ page }, info) => {
+  test.setTimeout(60_000);
+  await page.goto("#/practice?tab=map");
+  await page.getByRole("button", { name: "Start" }).click();
+  await waitMap(page);
+  // On phones the quiz takes the whole screen.
+  if (info.project.use.viewport!.width < 768) await expect(page.locator(".bottom-nav")).toBeHidden();
+  const tid = await page.locator(".quiz-top .prompt").getAttribute("data-target");
+  await page.waitForFunction(() => !(window as unknown as QkWindow).__qk!.map.isMoving());
+  const pt = await page.evaluate((t) => {
+    const m = (window as unknown as QkWindow).__qk!.map as unknown as { queryRenderedFeatures(o: unknown): { properties: { id: string }; geometry: { coordinates: [number, number] } }[]; project(c: [number, number]): { x: number; y: number } };
+    // A pin well away from the target, so the tap can't land on it.
+    const all = m.queryRenderedFeatures({ layers: ["pins"] });
+    const tgt = all.find((f) => f.properties.id === t);
+    const tp = tgt ? m.project(tgt.geometry.coordinates) : { x: -999, y: -999 };
+    const f = all.map((f) => ({ f, p: m.project(f.geometry.coordinates) })).find(({ f, p }) => f.properties.id !== t && Math.hypot(p.x - tp.x, p.y - tp.y) > 40);
+    return f!.p;
+  }, tid);
+  const box = (await page.locator(".quiz .map").boundingBox())!;
+  await page.mouse.click(box.x + pt.x, box.y + pt.y);
+  await expect(page.locator(".feedback")).toContainText(/Not quite: that was .*, [\d.]+ nm away\./);
+  // The dashed line is drawn.
+  await expect.poll(() => page.evaluate(() => (window as unknown as QkWindow).__qk!.map.queryRenderedFeatures({ layers: ["quiz-miss"] }).length)).toBeGreaterThan(0);
+});
+
 test("map quiz Name it: shows four choices and marks the answer", async ({ page }) => {
   await page.goto("#/practice?tab=map");
   await page.getByText("Name it", { exact: true }).click();
@@ -104,6 +129,18 @@ test("map quiz Name it: shows four choices and marks the answer", async ({ page 
   await choices.first().click();
   await expect(page.locator(".feedback")).toHaveText(/Correct|It was/);
   await expect(choices.locator("visible=true").and(page.locator(".good"))).toHaveCount(1);
+  // The circled location sits in the clear space between the prompt and the answer tray.
+  const id = await page.locator(".quiz-top .prompt").getAttribute("data-target");
+  const data = await page.evaluate(() => fetch("data/locations.json").then((r) => r.json()));
+  const t = (data as { id: string; lat: number; lon: number }[]).find((l) => l.id === id)!;
+  await page.waitForFunction(() => !(window as unknown as QkWindow).__qk!.map.isMoving());
+  const mapBox = (await page.locator(".quiz .map").boundingBox())!;
+  const p = await page.evaluate(([lon, lat]) => (window as unknown as QkWindow).__qk!.map.project([lon, lat]), [t.lon < 0 ? t.lon : t.lon - 360, t.lat]);
+  const y = mapBox.y + p.y;
+  const top = (await page.locator(".quiz-top").boundingBox())!;
+  const tray = (await page.locator(".quiz-tray").boundingBox())!;
+  expect(y).toBeGreaterThan(top.y + top.height);
+  expect(y).toBeLessThan(tray.y);
 });
 
 test("printable maps: every version lays out without problems and prints one page per sheet", async ({ page, browserName }, info) => {

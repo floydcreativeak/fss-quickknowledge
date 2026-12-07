@@ -6,7 +6,7 @@ Version 2, November 30, 2026. Owner and reviewer: Liam.
 
 Quick Knowledge is a static study site, hosted on GitHub Pages, for new Flight Service trainees coming out of the Alaska Flight Service Training Academy and entering the operations environment. It teaches Alaska locations, terrain and common bush aircraft through short, interactive practice.
 
-It is an unofficial study aid. Every page and printout shows: **"Unofficial study aid. Not for operational use."**
+It is an unofficial study aid. The Home page and every printout show: **"Unofficial study aid. Not for operational use."** (Owner decision, 2026-12-07: shown on Home rather than as a banner on every screen.)
 
 ### Goals
 

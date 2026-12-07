@@ -1,4 +1,5 @@
 /** Details of a terrain feature, in the map's right panel (bottom sheet on narrow screens). */
+import { useSheet } from "../lib/sheet.ts";
 import type { SiteLocation, SiteTerrain } from "../data/types.ts";
 import type { SiteMeta } from "../lib/data.ts";
 import { KIND_LABEL } from "../lib/terrainLayers.ts";
@@ -9,12 +10,13 @@ import { StatusBadge } from "./StatusBadge.tsx";
 import { AreaName } from "./AreaName.tsx";
 
 export function TerrainPanel({ feature, meta, primaryLocs, phase, onClose }: { feature: SiteTerrain; meta: SiteMeta; primaryLocs: SiteLocation[]; phase: string; onClose: () => void }) {
+  const sh = useSheet(onClose);
   return (
-    <aside class={`panel ${phase}`} aria-labelledby="tpanel-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
+    <aside ref={sh.ref} style={sh.style} class={`panel ${phase}${sh.active ? " sized" : ""}${sh.dragging ? " dragging" : ""}`} data-detent={sh.active ? sh.detent : undefined} aria-labelledby="tpanel-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <button class="sheet-close" onClick={onClose} aria-label="Close details"><Icon name="x" /></button>
       <div class="sheet-body">
-        <div class="sheet-handle" aria-hidden="true" />
-        <div class="panel-head">
+        <div class="sheet-handle" aria-hidden="true" {...sh.grip} />
+        <div class="panel-head" {...sh.grip}>
           <div>
             <h2 id="tpanel-title">{feature.name}</h2>
             <div class="muted">{KIND_LABEL[feature.kind]}</div>
@@ -26,7 +28,7 @@ export function TerrainPanel({ feature, meta, primaryLocs, phase, onClose }: { f
           <dt>Study area</dt>
           <dd>{feature.study_area ? <><AreaName code={feature.study_area} meta={meta} /> <span class="muted small">(approximate)</span></> : <span class="muted">Outside the study areas</span>}</dd>
         </dl>
-        <section>
+        <section data-peek>
           <h3 style="font-size:13px;margin:0" class="muted">Facts</h3>
           <ul class="facts">
             {terrainFacts(feature, primaryLocs).map((f) => <li key={f.kind}>{f.text}</li>)}

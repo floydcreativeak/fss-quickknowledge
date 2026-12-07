@@ -137,13 +137,14 @@ test("right-click: the map menu on a terrain feature and on an empty spot", asyn
   await expect(menu).toContainText("Nearest study locations, from here");
   await expect(menu).toContainText("Nearest terrain features, from here");
   await expect(menu.getByRole("menuitem", { name: /^Rainy Pass pass · \d+ nm/ })).toBeVisible();
-  // Measure from here to the pass: tapping its marker ends the measurement there, without opening it.
+  // Measure from here to the pass: tapping its marker adds a point there, without opening it.
   await menu.getByRole("menuitem", { name: "Measure from here" }).click();
   const card = page.locator(".measure-card");
-  await expect(card).toContainText("Click the end point");
+  await expect(card).toContainText("Click the next point");
   await tf.dispatchEvent("click");
-  await expect(card).toContainText(/to Rainy Pass/);
-  await expect(card).toContainText(/nm · \d{3}° true/);
+  await expect(card).toContainText(/last leg [\d.]+ nm, \d{3}° true/);
+  await card.getByRole("button", { name: "Finish" }).click();
+  await expect(card.locator(".leg-list")).toContainText("→ Rainy Pass");
   await expect(page.locator(".panel")).toHaveCount(0);
 });
 
