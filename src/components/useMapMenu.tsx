@@ -202,7 +202,13 @@ export function useMapMenu(o: MapMenuOptions) {
   // Close the menu on a press anywhere else.
   useEffect(() => {
     if (!menu) return;
-    const away = (e: Event) => { if (!(e.target as Element).closest?.(".map-menu")) setMenu(null); };
+    const away = (e: Event) => {
+      const t = e.target as Element;
+      if (t.closest?.(".map-menu")) return;
+      setMenu(null);
+      // A press on the map that closes the menu only closes it: the click that follows doesn't open what's under it.
+      if ((e as PointerEvent).button === 0 && t.closest?.(".maplibregl-canvas-container")) suppressUntil.current = Date.now() + 600;
+    };
     document.addEventListener("pointerdown", away, true);
     return () => document.removeEventListener("pointerdown", away, true);
   }, [menu]);

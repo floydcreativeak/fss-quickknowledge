@@ -366,9 +366,10 @@ test("long press on a touch screen opens the same menu", async ({ page }, info) 
   await page.waitForTimeout(300);
   await expect(menu).toBeVisible();
   await expect(page.locator(".panel")).toHaveCount(0);
-  // A tap elsewhere closes it.
+  // A tap elsewhere closes it, and only closes it (nothing under the finger opens).
   await page.touchscreen.tap(x, y + 40);
   await expect(menu).toBeHidden();
+  await page.waitForTimeout(300);
   await expect(page.locator(".panel")).toHaveCount(0);
   // Measure: long press, Measure from here, then tap the end point.
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
