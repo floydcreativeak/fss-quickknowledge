@@ -10,9 +10,8 @@ import type { SiteLocation } from "../data/types.ts";
 
 /** What each part of the site is for (navigation itself lives in the sidebar and bottom bar). */
 const SECTIONS: { name: string; text: string }[] = [
-  { name: "Map", text: "Find any study location, see its identifiers and study area, and open its Chart Supplement pages." },
+  { name: "Map", text: "Find any study location, see its identifiers and study area, and open its Chart Supplement pages. Passes, peaks, ranges, waters and weather place names are layers on the same map, in 2D or 3D." },
   { name: "Practice", text: "Flash cards and map quizzes, with spaced repetition so missed cards come back sooner." },
-  { name: "Terrain", text: "Passes, peaks, ranges, waters and weather place names, in 2D or 3D." },
   { name: "Aircraft", text: "Traced side, top and front views of common Alaska aircraft, with filters by feature." },
   { name: "Reference", text: "Every source used, with the date it was checked, and printable maps and index cards." },
 ];

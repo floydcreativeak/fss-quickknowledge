@@ -1,9 +1,14 @@
 import { useEffect, useState } from "preact/hooks";
 
-export type Route = "home" | "map" | "practice" | "aircraft" | "terrain" | "reference";
-export const ROUTES: Route[] = ["home", "map", "practice", "aircraft", "terrain", "reference"];
+export type Route = "home" | "map" | "practice" | "aircraft" | "reference";
+export const ROUTES: Route[] = ["home", "map", "practice", "aircraft", "reference"];
 
 export function parseRoute(): Route {
+  // The Terrain page is now part of the map: old links (#/terrain, #/terrain?f=<id>) open the map with terrain on.
+  if (/^#\/?terrain(\?|$)/.test(location.hash)) {
+    const f = new URLSearchParams(location.hash.split("?")[1] ?? "").get("f");
+    history.replaceState(history.state, "", `#/map?terrain=1${f ? `&f=${encodeURIComponent(f)}` : ""}`);
+  }
   const h = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
   return (ROUTES as string[]).includes(h) ? (h as Route) : "home";
 }

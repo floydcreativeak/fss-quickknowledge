@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// Terrain is part of the Map page; #/terrain (the old page) opens the map with every terrain layer on.
 // Runs against the preview build (drafts included), as CI does.
 async function waitTerrain(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => { try { localStorage.setItem("qk.map.options", "closed"); } catch { /* storage blocked */ } });
   await page.goto("#/terrain");
   await expect(page.locator(".tf").first()).toBeAttached({ timeout: 20_000 });
 }
@@ -48,14 +50,15 @@ test("feature labels stay pinned to their places while zooming", async ({ page }
   }
 });
 
-test("map control hints show, hide and come back", async ({ page, isMobile }) => {
+test("3D control hints show, hide and come back", async ({ page, isMobile }) => {
   await waitTerrain(page);
   const hints = page.getByRole("note", { name: "Map controls" });
+  await expect(hints).toHaveCount(0); // 2D: no hints
+  await page.getByRole("button", { name: "2D or 3D" }).click();
+  await page.locator("#dim-pop label", { hasText: "3D" }).click();
+  await page.keyboard.press("Escape");
   await expect(hints).toContainText(isMobile ? "Drag to pan" : "Left-click + drag to pan");
-  await page.getByRole("button", { name: /Terrain options/ }).click();
-  await page.locator("#terrain-options label", { hasText: "3D" }).click();
   if (!isMobile) await expect(hints).toContainText("Right-click + drag to orbit");
-  await page.getByRole("button", { name: "Close terrain options" }).click();
   await page.getByRole("button", { name: "Hide map controls help" }).click();
   await expect(hints).toHaveCount(0);
   await page.getByRole("button", { name: "Show map controls help" }).click();
@@ -65,9 +68,9 @@ test("map control hints show, hide and come back", async ({ page, isMobile }) =>
 test("3D loads on request with tilt, rotate, exaggeration and reset north", async ({ page, isMobile }) => {
   test.setTimeout(90_000); // 3D terrain tiles can keep a slow CI machine busy
   await waitTerrain(page);
-  await page.getByRole("button", { name: /Terrain options/ }).click();
+  await page.getByRole("button", { name: "2D or 3D" }).click();
   await expect(page.getByLabel(/Vertical exaggeration/)).toHaveCount(0); // 2D first
-  await page.locator("#terrain-options label", { hasText: "3D" }).click();
+  await page.locator("#dim-pop label", { hasText: "3D" }).click();
   if (!isMobile) {
     // Right-drag orbits: sideways rotates, up and down tilts.
     const box = (await page.locator(".map").boundingBox())!;
@@ -76,6 +79,8 @@ test("3D loads on request with tilt, rotate, exaggeration and reset north", asyn
     await page.mouse.down({ button: "right" });
     await page.mouse.move(cx + 80, cy - 80, { steps: 10 });
     await page.mouse.up({ button: "right" });
+    // Pressing on the map closed the popover: open it again to read the values.
+    await page.getByRole("button", { name: "2D or 3D" }).click();
     await expect(page.locator("label[for=t-pitch] output")).not.toHaveText("0°");
     await expect(page.locator("label[for=t-bearing] output")).not.toHaveText("0°");
   }
@@ -89,13 +94,9 @@ test("3D loads on request with tilt, rotate, exaggeration and reset north", asyn
   expect(terrain).toBe(true);
 });
 
-test("the whole state shows (no study-area filter), and study locations name themselves on hover", async ({ page }, info) => {
-  await waitTerrain(page);
-  await page.getByRole("button", { name: /Terrain options/ }).click();
-  await expect(page.locator("#terrain-area")).toHaveCount(0);
+test("terrain layers share the map with study locations, which name themselves on hover", async ({ page }, info) => {
+  await waitTerrainReady(page);
   test.skip(!!info.project.use.hasTouch, "hover needs a mouse");
-  await page.getByText("Study locations").click();
-  await page.getByRole("button", { name: "Close terrain options" }).click();
   type M = { jumpTo(o: unknown): void; project(c: [number, number]): { x: number; y: number }; loaded(): boolean; queryRenderedFeatures(o: unknown): unknown[] };
   await page.evaluate(() => (window as unknown as { __qk: { map: M } }).__qk.map.jumpTo({ center: [-149.9, 61.2], zoom: 9 }));
   await page.waitForFunction(() => (window as unknown as { __qk: { map: M } }).__qk.map.queryRenderedFeatures({ layers: ["pins"] }).length > 0);
@@ -123,7 +124,7 @@ test("right-click: the map menu on a terrain feature and on an empty spot", asyn
   await expect(menu.getByRole("menuitem", { name: "Measure from here" })).toBeVisible();
   await menu.getByRole("menuitem", { name: "Show details" }).click();
   await expect(page.locator(".panel").getByRole("heading", { name: "Rainy Pass" })).toBeVisible();
-  await expect(page).toHaveURL(/#\/terrain\?f=rainy-pass$/);
+  await expect(page).toHaveURL(/#\/map\?f=rainy-pass$/);
   await page.locator(".panel").getByRole("button", { name: "Close details" }).last().click();
   // An empty spot: coordinates, the nearest study locations and terrain features.
   await page.evaluate(() => (window as unknown as Qk).__qk.map.jumpTo({ center: [-152.7, 62.1], zoom: 8 }));
@@ -150,9 +151,9 @@ test("right-drag in 3D orbits without opening the menu", async ({ page }, info) 
   test.skip(info.project.name !== "desktop", "right-drag needs a mouse");
   test.setTimeout(90_000);
   await waitTerrainReady(page);
-  await page.getByRole("button", { name: /Terrain options/ }).click();
-  await page.locator("#terrain-options label", { hasText: "3D" }).click();
-  await page.getByRole("button", { name: "Close terrain options" }).last().click();
+  await page.getByRole("button", { name: "2D or 3D" }).click();
+  await page.locator("#dim-pop label", { hasText: "3D" }).click();
+  await page.keyboard.press("Escape");
   const box = (await page.locator(".map canvas").boundingBox())!;
   const x = box.x + box.width * 0.5, y = box.y + box.height * 0.5;
   await page.mouse.move(x, y);

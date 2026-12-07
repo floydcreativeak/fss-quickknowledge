@@ -295,26 +295,44 @@ button, .btn, select, input { font: inherit; color: inherit; }
   box-shadow: 0 1px 4px rgba(0,0,0,.12); white-space: nowrap;
 }
 .map-note:hover { background: var(--hover); }
-/* Base map picker, on the map under the zoom buttons (above them on phones, where zoom sits at the bottom). */
-.basemap-ctl { position: absolute; top: 108px; right: calc(10px + var(--or)); z-index: 3; transition: right var(--panel-ease); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.basemap-btn {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 12px; justify-content: center;
+/* Floating map controls (base map, layers, flat or globe, 2D or 3D): icon buttons under the zoom buttons that name
+   themselves on hover and open a popover beside them. Phones: above the zoom buttons. Short screens: a row at the bottom. */
+.map-fabs { position: absolute; top: 108px; right: calc(10px + var(--or)); z-index: 3; transition: right var(--panel-ease); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.fab { position: relative; display: flex; justify-content: flex-end; }
+.fab-btn {
+  display: inline-flex; align-items: center; gap: 0; min-height: 44px; min-width: 44px; padding: 0 13px; justify-content: center;
   background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-control); cursor: pointer; font-size: 14px;
-  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  box-shadow: 0 1px 2px rgba(0,0,0,.08); white-space: nowrap;
 }
-.basemap-btn:hover, .basemap-ctl.open .basemap-btn { background: var(--hover); }
-.basemap-pop {
-  width: min(300px, calc(100vw - 24px)); box-sizing: border-box; background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius-card); padding: 10px; display: grid; gap: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.16);
-  animation: pop-in .16s ease-out;
+.fab-label { max-width: 0; overflow: hidden; opacity: 0; transition: max-width .2s ease, opacity .15s ease, margin .2s ease; }
+@media (hover: hover) {
+  .fab-btn:hover .fab-label, .fab-btn:focus-visible .fab-label { max-width: 140px; opacity: 1; margin-left: 8px; }
 }
-.basemap-pop .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.basemap-pop .seg label { justify-content: center; }
+.fab-btn:hover, .fab.open .fab-btn { background: var(--hover); }
+.fab.on .fab-btn { color: var(--accent); border-color: var(--accent); }
+.fab-pop {
+  --grow: down; position: absolute; top: 0; right: calc(100% + 8px); width: min(290px, calc(100vw - 96px)); box-sizing: border-box;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 10px; display: grid; gap: 6px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.16); overflow-y: auto; overscroll-behavior: contain; animation: pop-in .16s ease-out; z-index: 1;
+}
+.fab-pop h3 { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+.fab-pop .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.fab-pop .seg label { justify-content: center; }
+.fab-pop .ctl-3d { margin-top: 2px; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .basemap-pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fab-pop { animation: none; } .fab-label { transition: none; } }
 @media (max-width: 767px) {
-  .basemap-ctl { top: auto; bottom: 144px; flex-direction: column-reverse; }
-  .basemap-cur { display: none; }
+  .map-fabs { top: auto; bottom: 144px; }
+  /* Popovers sit beside the column and run down to the bottom of the map. */
+  .fab { position: static; }
+  .fab-pop { --grow: up; --room: 64px; top: auto; bottom: -132px; }
+}
+/* Short, wide screens: a row along the bottom, clear of the zoom buttons; popovers open upward. */
+@media (max-height: 500px) and (min-width: 600px) {
+  .map-fabs { top: auto; bottom: 40px; flex-direction: row; }
+  .fab { position: static; }
+  .fab-pop { --grow: up; --room: 12px; top: auto; bottom: calc(100% + 8px); right: 0; }
+  .map-wrap .maplibregl-ctrl-top-right { top: 0; bottom: auto; }
 }
 .map-tools {
   position: absolute; top: 12px; left: 12px; right: 68px; /* room for the zoom buttons */ z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none;

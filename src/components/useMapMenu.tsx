@@ -1,5 +1,5 @@
 /**
- * The map context menu and what it opens, shared by the Map and Terrain pages: right-click (only without a drag,
+ * The map context menu and what it opens, on the Map page: right-click (only without a drag,
  * since right-drag orbits in 3D), a long press on touch screens, or the menu key / Shift+F10. It handles measuring
  * (a great-circle line from a point to the next click or tap), the sectional and Chart Supplement previews and
  * the report form. Everything it shows is computed from site data.
