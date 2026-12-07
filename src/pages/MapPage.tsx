@@ -113,7 +113,9 @@ export function MapPage() {
   // Terrain features load once a terrain layer is on (or a feature is linked).
   const [terrain, setTerrain] = useState<SiteTerrain[] | null>(null);
   const wantTerrain = kinds.size > 0 || !!featureId;
-  useEffect(() => { if (wantTerrain && !terrain) loadTerrain().then(setTerrain, () => {}); }, [wantTerrain]);
+  // Loaded after the map's first frame (a linked feature loads at once), so the map itself appears sooner.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => { if (wantTerrain && !terrain && (settled || featureId)) loadTerrain().then(setTerrain, () => {}); }, [wantTerrain, settled]);
 
   const visible = useMemo(() => {
     if (!data) return [];
@@ -175,7 +177,7 @@ export function MapPage() {
       am.map.on("pitch", () => setPitch(Math.round(am.map.getPitch())));
       setReady((n) => n + 1);
       // The map is ready once its first frame with pins has drawn.
-      am.map.once("idle", () => signalPageReady());
+      am.map.once("idle", () => { signalPageReady(); setSettled(true); });
     });
     return () => { cancelled = true; };
   }, [data]);

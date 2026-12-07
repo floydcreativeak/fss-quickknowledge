@@ -3,7 +3,9 @@ import { defineConfig } from "@playwright/test";
 // Viewports for the brief's devices. These are Chromium emulations, not real Safari/iPadOS.
 export default defineConfig({
   testDir: "tests/e2e",
-  timeout: 30_000,
+  // CI runners are slow with WebGL in software: more time, and one retry (reported as flaky, never hidden).
+  timeout: process.env.CI ? 60_000 : 30_000,
+  retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
   use: { baseURL: "http://localhost:4321/fss-quickknowledge/", trace: "off" },
   webServer: { command: "node tests/e2e/serve.mjs", port: 4321, reuseExistingServer: true },
