@@ -60,12 +60,33 @@ export function chartsAt(charts: SectionalChart[], lat: number, lon: number): { 
     .map(({ chart, x, y }) => ({ chart, x, y }));
 }
 
+/**
+ * Where the chart image sits in the flat tile world MapLibre draws. The image's own tile pyramid (zoom 0 to
+ * max_zoom) is placed SHIFT zoom levels deeper, in block (BLOCK, BLOCK) of the 2^SHIFT grid, so the chart covers a
+ * small patch near the middle of the world instead of half of it. MapLibre's own maxBounds then works (it can't
+ * handle bounds wider than 180°), there is room around the chart for the "whole chart" view, and no custom move
+ * handler is needed. `chartTile` maps a world tile back to the image's tile.
+ */
+export const CHART_WORLD = { shift: 3, block: 3 } as const;
+const OFFSET = CHART_WORLD.block / 2 ** CHART_WORLD.shift;
+
 /** The tile world MapLibre sees: image pixel to longitude and latitude, and back. */
 export function pixelToLngLat(c: SectionalChart, x: number, y: number, tileSize: number): [number, number] {
-  const W = tileSize * 2 ** c.max_zoom;
-  return [(x / W) * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / W))) / rad];
+  const W = tileSize * 2 ** (c.max_zoom + CHART_WORLD.shift);
+  const fx = OFFSET + x / W, fy = OFFSET + y / W;
+  return [fx * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * fy))) / rad];
 }
 export function lngLatToPixel(c: SectionalChart, lng: number, lat: number, tileSize: number): [number, number] {
-  const W = tileSize * 2 ** c.max_zoom;
-  return [((lng + 180) / 360) * W, ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * rad) / 2)) / Math.PI) / 2) * W];
+  const W = tileSize * 2 ** (c.max_zoom + CHART_WORLD.shift);
+  const fx = (lng + 180) / 360, fy = (1 - Math.log(Math.tan(Math.PI / 4 + (lat * rad) / 2)) / Math.PI) / 2;
+  return [(fx - OFFSET) * W, (fy - OFFSET) * W];
+}
+/** A world tile (z, x, y) as the image's own tile, or null where the image has none. */
+export function chartTile(z: number, x: number, y: number): [number, number, number] | null {
+  const iz = z - CHART_WORLD.shift;
+  if (iz < 0) return null;
+  const o = CHART_WORLD.block * 2 ** iz;
+  const ix = x - o, iy = y - o;
+  if (ix < 0 || iy < 0 || ix >= 2 ** iz || iy >= 2 ** iz) return null;
+  return [iz, ix, iy];
 }
