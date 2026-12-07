@@ -16,6 +16,8 @@ Static GitHub Pages study site for new Alaska Flight Service trainees. The full 
 
 Review: Liam approves content. Statuses are `draft`, `approved` and `needs_review`. Preview builds show drafts with a badge, and the public build includes approved content only (owner exceptions: traced draft aircraft and their variant notes, see Aircraft, and the draft sectional layer, see Base map). Automated data changes arrive as pull requests and are never published directly. Don't push, publish, enable Pages or create remotes without asking.
 
+Branches (per the owner, 2026-12-07): start a new branch from the latest `main` for each major update or set of changes, named for the work (for example `claude/mobile-map-redesign`), instead of reusing an old branch. After its PR merges, the branch can be deleted. The daily data workflow makes its own dated `data/faa-YYYYMMDD` branches.
+
 ## Key decisions
 
 - **Stack:** Vite, TypeScript, Preact, MapLibre GL JS 6 (D3 for printable maps later), with hash routing and `base: "./"` so the site works under any Pages subpath. Data scripts run with `tsx` on Node 22. Chart Supplement parsing needs `pdftotext` (poppler-utils).
