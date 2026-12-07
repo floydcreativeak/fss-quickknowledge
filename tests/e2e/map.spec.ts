@@ -344,6 +344,8 @@ test("right-click: a menu on a location or an empty spot, with the sectional and
 test("long press on a touch screen opens the same menu", async ({ page }, info) => {
   test.skip(!info.project.use.hasTouch, "touch only");
   test.setTimeout(60_000);
+  // Terrain labels off: a tap meant for empty map must not land on one (which opens its panel).
+  await page.addInitScript(() => { try { localStorage.setItem("qk.map.terrain", "[]"); } catch { /* storage blocked */ } });
   await page.goto("#/map");
   await waitForPins(page);
   await expect(page.locator(".page-loading.show")).toHaveCount(0, { timeout: 20_000 });
@@ -367,6 +369,7 @@ test("long press on a touch screen opens the same menu", async ({ page }, info) 
   // A tap elsewhere closes it.
   await page.touchscreen.tap(x, y + 40);
   await expect(menu).toBeHidden();
+  await expect(page.locator(".panel")).toHaveCount(0);
   // Measure: long press, Measure from here, then tap the end point.
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
   await page.waitForTimeout(800);
