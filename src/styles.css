@@ -948,3 +948,7 @@ kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--border)
   .quiz .maplibregl-ctrl-top-right { top: var(--safe-t); }
   .quiz .maplibregl-ctrl-bottom-right { top: calc(100px + var(--safe-t)); }
 }
+
+/* Reference page: barely visible link to the support tools (tools/); shows on hover or keyboard focus. */
+.hidden-tool { display: block; width: max-content; margin: 24px 0 0 auto; padding: 12px 4px; font-size: 12px; color: var(--muted); opacity: 0.12; text-decoration: none; }
+.hidden-tool:hover, .hidden-tool:focus-visible { opacity: 1; text-decoration: underline; }

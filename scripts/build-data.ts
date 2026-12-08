@@ -68,6 +68,26 @@ const counts = new Map<string, number>();
 for (const l of out) counts.set(l.name, (counts.get(l.name) ?? 0) + 1);
 for (const l of out) l.label = (counts.get(l.name) ?? 0) > 1 ? `${l.name} (${l.city})` : l.name;
 writeJson(p("public/data/locations.json"), out);
+// Support tools (tools/location-editor): every manual record as committed, with its FAA fields and the
+// name the site shows, so the editor can export a complete data/manual/locations.json. The same records
+// are public in the repository; the editor is a separate page and never changes site data.
+const siteName = new Map(out.map((l) => [l.id, l.name]));
+writeJson(p("public/data/editor.json"), {
+  build: mode,
+  generated_on: today(),
+  nasr_cycle: faa.nasr_cycle,
+  study_areas: areas.areas.map((a) => ({ code: a.code, name: a.name })),
+  records: manual.map((m) => {
+    const f = faa.records.find((x) => x.id === m.id);
+    const asg = cueFile.assignments[m.id];
+    return {
+      manual: m,
+      faa: f ? { faa_name: f.faa_name, city: f.city, faa_id: f.faa_id, icao_id: f.icao_id, facility_type: f.facility_type, lat: f.lat, lon: f.lon } : null,
+      site_name: siteName.get(m.id) ?? null,
+      cue: (asg && cueFile.cues.find((c) => c.id === asg.cue_id)?.text) ?? null,
+    };
+  }),
+});
 // Forecast-zone outlines (traced from the AAWU AIRMET map; approximate), with study area names.
 const zones = readJson<GeoJSON.FeatureCollection>(p("data/manual/forecast-zones.json"));
 writeJson(p("public/data/area-outlines.json"), {
