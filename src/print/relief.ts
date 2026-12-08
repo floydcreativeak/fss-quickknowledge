@@ -6,6 +6,7 @@
  */
 import type { GeoProjection } from "d3-geo";
 import type { Rect } from "./layout.ts";
+import { DEFAULT_STYLE, hexToRgb, type PrintStyle } from "./style.ts";
 
 export const TERRAIN_ATTRIBUTION =
   "Elevation: AWS Terrain Tiles. 3DEP, GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736; Canada terrain data contains information licensed under the Open Government Licence – Canada.";
@@ -13,14 +14,11 @@ export const TERRAIN_ATTRIBUTION =
 const TILE_URL = (z: number, x: number, y: number) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 const MAX_TILES = 64;
 
-/** Pale hypsometric tint: [metres, r, g, b]. */
-const RAMP: [number, number, number, number][] = [
-  [0, 236, 243, 225], [200, 230, 239, 214], [600, 238, 233, 208], [1200, 235, 224, 200],
-  [2000, 231, 220, 208], [3000, 240, 237, 234], [5000, 255, 255, 255],
-];
-const WATER: [number, number, number] = [221, 234, 243];
+type Ramp = [number, number, number, number][];
+/** Pale hypsometric tint from the style: [metres, r, g, b]. */
+const rampOf = (r: PrintStyle["relief"]): Ramp => [...r.ramp].sort((a, b) => a[0] - b[0]).map(([m, c]) => [m, ...hexToRgb(c)] as [number, number, number, number]);
 
-function tint(e: number): [number, number, number] {
+function tint(e: number, RAMP: Ramp): [number, number, number] {
   if (e <= RAMP[0][0]) return [RAMP[0][1], RAMP[0][2], RAMP[0][3]];
   for (let i = 1; i < RAMP.length; i++) {
     if (e <= RAMP[i][0]) {
@@ -61,12 +59,15 @@ function loadTile(z: number, x: number, y: number): Promise<Float32Array> {
 const cache = new Map<string, Promise<string | null>>();
 
 /** Render relief for a sheet frame; resolves to a JPEG data URL, or null if tiles are unavailable. */
-export function renderRelief(projection: GeoProjection, frame: Rect, key: string, pxPerPt = 1.6): Promise<string | null> {
-  if (!cache.has(key)) cache.set(key, build(projection, frame, pxPerPt).catch(() => null));
+export function renderRelief(projection: GeoProjection, frame: Rect, key: string, pxPerPt = 1.6, style: PrintStyle["relief"] = DEFAULT_STYLE.relief): Promise<string | null> {
+  if (!cache.has(key)) cache.set(key, build(projection, frame, pxPerPt, style).catch(() => null));
   return cache.get(key)!;
 }
 
-async function build(projection: GeoProjection, frame: Rect, k: number): Promise<string | null> {
+async function build(projection: GeoProjection, frame: Rect, k: number, style: PrintStyle["relief"]): Promise<string | null> {
+  const RAMP = rampOf(style.ramp.length ? style : DEFAULT_STYLE.relief);
+  const WATER = hexToRgb(style.water);
+  const hs = Math.max(0, Math.min(1, style.hillshade));
   const W = Math.round(frame.w * k), H = Math.round(frame.h * k);
   const lon = new Float64Array(W * H), lat = new Float64Array(W * H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
@@ -126,8 +127,8 @@ async function build(projection: GeoProjection, frame: Rect, k: number): Promise
       const slope = Math.atan(Math.hypot(ex, ey) * 1.5);
       const aspect = Math.atan2(ey, -ex);
       const shade = Math.max(0, Math.cos(Math.PI / 2 - alt) * Math.cos(slope) + Math.sin(Math.PI / 2 - alt) * Math.sin(slope) * Math.cos(az - Math.PI / 2 - aspect));
-      const f = 0.8 + 0.27 * shade;
-      const t = tint(e);
+      const f = 1 - hs * 0.74 + hs * shade; // 0.27 gives the original 0.8 + 0.27 × shade
+      const t = tint(e, RAMP);
       rgb = [Math.min(255, t[0] * f), Math.min(255, t[1] * f), Math.min(255, t[2] * f)];
     }
     img.data[p * 4] = rgb[0]; img.data[p * 4 + 1] = rgb[1]; img.data[p * 4 + 2] = rgb[2]; img.data[p * 4 + 3] = 255;

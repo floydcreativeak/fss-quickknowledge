@@ -3,6 +3,7 @@ import { geoConicEqualArea, geoPath, type GeoProjection } from "d3-geo";
 import type { SiteLocation } from "../data/types.ts";
 import { distanceNm } from "../lib/geo.ts";
 import { layoutLabels, type LayoutResult, type Pt, type Rect } from "./layout.ts";
+import { DEFAULT_STYLE, type PrintStyle } from "./style.ts";
 
 export type Paper = "letter" | "tabloid";
 export type Version = "blank" | "numbered" | "key";
@@ -10,10 +11,10 @@ export const PAPER: Record<Paper, { w: number; h: number; label: string }> = {
   letter: { w: 612, h: 792, label: "Letter (8.5 × 11 in)" },
   tabloid: { w: 792, h: 1224, label: "Tabloid (11 × 17 in)" },
 };
-/** Label boxes: about 1.45 × 0.36 in, big enough to write a name and code by hand. */
-export const LABEL = { w: 104, h: 26 };
-export const BADGE = { w: 18, h: 14 };
-export const MARGIN = 24, HEADER = 40, FOOTER = 54, ANSWER_ROW = 19;
+/** Sizes now come from the print style (src/print/style.ts); these are the default style's values. */
+export const LABEL = { w: DEFAULT_STYLE.labels.width, h: DEFAULT_STYLE.labels.height };
+export const BADGE = { w: DEFAULT_STYLE.labels.badge_width, h: DEFAULT_STYLE.labels.badge_height };
+export const MARGIN = DEFAULT_STYLE.page.margin, HEADER = DEFAULT_STYLE.page.header, FOOTER = DEFAULT_STYLE.page.footer, ANSWER_ROW = DEFAULT_STYLE.answers.row;
 
 export interface Inset { id: string; title: string; box: [number, number, number, number] }
 export interface AreaLayout { insets: Inset[]; adjustments: Record<string, [number, number]> }
@@ -80,8 +81,11 @@ export function outliers(area: SiteLocation[]): SiteLocation[] {
   return area.filter((l) => distanceNm(lat, lon, l.lat, l.lon) > 150);
 }
 
-export function planSheets(allInArea: SiteLocation[], layout: AreaLayout, paper: Paper, version: Version): SheetPlan[] {
+export function planSheets(allInArea: SiteLocation[], layout: AreaLayout, paper: Paper, version: Version, style: PrintStyle = DEFAULT_STYLE): SheetPlan[] {
   const P = PAPER[paper];
+  const { margin: MARGIN, header: HEADER, footer: FOOTER } = style.page;
+  const ANSWER_ROW = style.answers.row;
+  const pinR = style.pins.size / 2;
   const far = new Set(outliers(allInArea).map((l) => l.id));
   const area = allInArea.filter((l) => !far.has(l.id));
   const used = new Set<string>();
@@ -96,7 +100,7 @@ export function planSheets(allInArea: SiteLocation[], layout: AreaLayout, paper:
   const overview: Group = { id: "overview", title: "Overview", locs: area.filter((l) => !used.has(l.id)) };
   const ordered: Group[] = [overview, ...groups];
 
-  const label = version === "numbered" ? BADGE : LABEL;
+  const label = version === "numbered" ? { w: style.labels.badge_width, h: style.labels.badge_height } : { w: style.labels.width, h: style.labels.height };
   const cols = paper === "letter" ? 3 : 4;
   return ordered.map((g, i) => {
     const answerRows = version === "numbered" ? Math.ceil(g.locs.length / cols) : 0;
@@ -116,7 +120,7 @@ export function planSheets(allInArea: SiteLocation[], layout: AreaLayout, paper:
       Object.entries(layout.adjustments).filter(([k]) => k.startsWith(`${g.id}/`)).map(([k, v]) => [k.slice(g.id.length + 1), v]),
     );
     // Context pins are obstacles too: labels must not cover them.
-    const layoutRes = layoutLabels(pts, { frame, label, adjustments, pinRadius: 4, obstacles: contextPts });
+    const layoutRes = layoutLabels(pts, { frame, label, adjustments, pinRadius: pinR, obstacles: contextPts });
     const path = geoPath(projection);
     const insetOutlines = i === 0 ? groups.map((gr, j) => ({ id: gr.id, title: gr.title, sheet: j + 2, d: path(boxPolygon(gr.box!)) ?? "" })) : [];
     return { id: g.id, title: g.title, frame, locs: g.locs, context, projection, layout: layoutRes, points: pts, obstacles: contextPts, label, insetOutlines, answerRows };

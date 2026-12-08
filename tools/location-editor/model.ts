@@ -21,6 +21,8 @@ export interface EditorData {
   generated_on: string;
   nasr_cycle: string;
   study_areas: { code: string; name: string }[];
+  /** Terrain id → why the GNIS step couldn't place it (used by the data editor). */
+  terrain_unresolved?: Record<string, string>;
   records: EditorRecord[];
 }
 
