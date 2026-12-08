@@ -11,12 +11,10 @@ export interface GeoFeature { name: string; kind: "water" | "lake" | "range" | "
 export interface GeoLabel { name: string; kind: GeoFeature["kind"]; x: number; y: number; size: number; box: Rect; anchor: "start" | "middle" }
 export interface LakeShape { name: string; d: string }
 
-const STYLE = {
-  water: { size: 9, char: 0.5 },
-  lake: { size: 7.5, char: 0.5 },
-  range: { size: 7.5, char: 0.78 }, // upper case, letter-spaced
-  peak: { size: 7, char: 0.52 },
-};
+import { DEFAULT_STYLE, type PrintStyle } from "./style.ts";
+
+/** Average character width as a share of the font size (range names are upper case). */
+const CHAR = { water: 0.5, lake: 0.5, range: 17 / 30, peak: 0.52 };
 
 function pointInRing(x: number, y: number, r: [number, number][]): boolean {
   let inside = false;
@@ -56,7 +54,7 @@ export function lakeShapes(features: GeoFeature[], projection: GeoProjection, fr
   }).filter((l) => l.d);
 }
 
-export function placeGeoLabels(features: GeoFeature[], projection: GeoProjection, frame: Rect, taken: { placed: Placed[]; pins: Pt[] }): GeoLabel[] {
+export function placeGeoLabels(features: GeoFeature[], projection: GeoProjection, frame: Rect, taken: { placed: Placed[]; pins: Pt[] }, names: PrintStyle["names"] = DEFAULT_STYLE.names): GeoLabel[] {
   const out: GeoLabel[] = [];
   const blocked = (b: Rect) =>
     b.x < frame.x + 2 || b.y < frame.y + 2 || b.x + b.w > frame.x + frame.w - 2 || b.y + b.h > frame.y + frame.h - 2 ||
@@ -67,9 +65,9 @@ export function placeGeoLabels(features: GeoFeature[], projection: GeoProjection
   // Bigger, more important features first.
   const order = [...features].sort((a, b) => a.rank - b.rank || (a.kind === "peak" ? 1 : 0) - (b.kind === "peak" ? 1 : 0));
   for (const f of order) {
-    const st = STYLE[f.kind];
+    const st = names[f.kind];
     const text = f.kind === "range" ? f.name.toUpperCase() : f.name;
-    const w = text.length * st.size * st.char, h = st.size + 2;
+    const w = text.length * (st.size * CHAR[f.kind] + st.spacing), h = st.size + 2;
     if (f.kind === "peak") {
       const p = projection(f.point!);
       if (!p) continue;

@@ -1,0 +1,133 @@
+{
+  "_note": "Printable map styles (colours, sizes, fonts; no facts). 'default' is the style the print page starts with; with more than one style the page offers a Style menu. Edit with the print styler (Reference page > Support tools) and commit. Fields left out fall back to the built-in look (src/print/style.ts).",
+  "default": "standard",
+  "styles": {
+    "standard": {
+      "label": "Standard",
+      "fonts": {
+        "sans": "system-ui, sans-serif",
+        "mono": "IBM Plex Mono, monospace"
+      },
+      "page": {
+        "margin": 24,
+        "header": 40,
+        "footer": 54,
+        "background": "#ffffff",
+        "frame_color": "#222222",
+        "frame_width": 0.8
+      },
+      "header": {
+        "title_size": 13,
+        "title_weight": 400,
+        "title_color": "#111111",
+        "subtitle_size": 9,
+        "subtitle_color": "#111111",
+        "name_date": true
+      },
+      "map": {
+        "land": "#ffffff",
+        "coast": "#8a8a8a",
+        "coast_width": 0.6,
+        "lake_fill": "#d3e3ef",
+        "lake_stroke": "#7d97ab",
+        "inset_color": "#555555",
+        "inset_width": 0.8,
+        "inset_dash": "4 2",
+        "inset_caption_size": 8
+      },
+      "relief": {
+        "ramp": [
+          [
+            0,
+            "#ecf3e1"
+          ],
+          [
+            200,
+            "#e6efd6"
+          ],
+          [
+            600,
+            "#eee9d0"
+          ],
+          [
+            1200,
+            "#ebe0c8"
+          ],
+          [
+            2000,
+            "#e7dcd0"
+          ],
+          [
+            3000,
+            "#f0edea"
+          ],
+          [
+            5000,
+            "#ffffff"
+          ]
+        ],
+        "water": "#ddeaf3",
+        "hillshade": 0.27
+      },
+      "pins": {
+        "size": 8,
+        "color": "#111111",
+        "muted": "#9a9a9a",
+        "outline": "#ffffff"
+      },
+      "labels": {
+        "width": 104,
+        "height": 26,
+        "radius": 2,
+        "fill": "#ffffff",
+        "border": "#222222",
+        "border_width": 0.7,
+        "name_size": 7.5,
+        "id_size": 7,
+        "text_color": "#111111",
+        "leader_color": "#444444",
+        "leader_width": 0.6,
+        "badge_width": 18,
+        "badge_height": 14,
+        "number_size": 8.5
+      },
+      "names": {
+        "halo": 2.4,
+        "water": {
+          "size": 9,
+          "color": "#33658f",
+          "italic": true,
+          "spacing": 0
+        },
+        "lake": {
+          "size": 7.5,
+          "color": "#33658f",
+          "italic": true,
+          "spacing": 0
+        },
+        "range": {
+          "size": 7.5,
+          "color": "#7a5a3a",
+          "italic": false,
+          "spacing": 1.6
+        },
+        "peak": {
+          "size": 7,
+          "color": "#5e4630",
+          "italic": false,
+          "spacing": 0
+        }
+      },
+      "footer": {
+        "size": 7,
+        "color": "#111111",
+        "legend": true
+      },
+      "answers": {
+        "row": 19,
+        "size": 9,
+        "line_color": "#777777"
+      }
+    }
+  }
+}

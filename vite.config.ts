@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 
 /** Assets of the support tools' own entries (named after them in rollupOptions.input below). */
-const TOOL_ASSET = /^assets\/(tools|location-editor)-[^/]+$/;
+const TOOL_ASSET = /^assets\/(tools|location-editor|print-styler|data-editor)-[^/]+$/;
 
 /** Writes dist/precache.json: the files "Save map data on this device" downloads (charts listed separately). */
 function precacheList(): Plugin {
@@ -53,6 +53,8 @@ export default defineConfig({
         main: fileURLToPath(new URL("index.html", import.meta.url)),
         tools: fileURLToPath(new URL("tools/index.html", import.meta.url)),
         "location-editor": fileURLToPath(new URL("tools/location-editor/index.html", import.meta.url)),
+        "print-styler": fileURLToPath(new URL("tools/print-styler/index.html", import.meta.url)),
+        "data-editor": fileURLToPath(new URL("tools/data-editor/index.html", import.meta.url)),
       },
     },
   },

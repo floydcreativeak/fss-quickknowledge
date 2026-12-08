@@ -77,6 +77,10 @@ writeJson(p("public/data/editor.json"), {
   generated_on: today(),
   nasr_cycle: faa.nasr_cycle,
   study_areas: areas.areas.map((a) => ({ code: a.code, name: a.name })),
+  // Terrain features the GNIS step couldn't place: approving them fails validation (data editor).
+  terrain_unresolved: Object.fromEntries(
+    readJson<{ problems: { id: string; problem: string }[] }>(p("data/generated/terrain/features.json"), { problems: [] }).problems.map((x) => [x.id, x.problem]),
+  ),
   records: manual.map((m) => {
     const f = faa.records.find((x) => x.id === m.id);
     const asg = cueFile.assignments[m.id];
