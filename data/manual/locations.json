@@ -1026,7 +1026,7 @@
       "study_area": "AG",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Marshall",
     "study_area": "AG",
     "tier": "primary",
     "notes": "",
@@ -3137,7 +3137,7 @@
       "study_area": "AC",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Eureka",
     "study_area": "AC",
     "tier": "primary",
     "notes": "",
@@ -3390,7 +3390,7 @@
       "study_area": "FC|AC",
       "review_note": "confirm study area"
     },
-    "display_name": null,
+    "display_name": "Slana",
     "study_area": "AC",
     "tier": "primary",
     "notes": "",
@@ -3762,7 +3762,7 @@
       "study_area": "AB",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Palmer",
     "study_area": "AB",
     "tier": "primary",
     "notes": "",
@@ -4178,7 +4178,7 @@
       "study_area": "AB",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Fort Richardson (Anchorage)",
     "study_area": "AB",
     "tier": "primary",
     "notes": "",
@@ -6291,7 +6291,7 @@
       "study_area": "JC",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Petersburg",
     "study_area": "JC",
     "tier": "primary",
     "notes": "",
@@ -6429,7 +6429,7 @@
       "study_area": "JF",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Sitka",
     "study_area": "JF",
     "tier": "primary",
     "notes": "",
@@ -6684,7 +6684,7 @@
       "study_area": "AD",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Valdez",
     "study_area": "AD",
     "tier": "primary",
     "notes": "",
@@ -6707,7 +6707,7 @@
       "study_area": "AD",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Portage Glacier - Portage Visitor Center",
     "study_area": "AD",
     "tier": "primary",
     "notes": "",
@@ -6730,7 +6730,7 @@
       "study_area": "AB",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Chulitna",
     "study_area": "AB",
     "tier": "primary",
     "notes": "",
@@ -6776,7 +6776,7 @@
       "study_area": "AF",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Puntilla Lake",
     "study_area": "AF",
     "tier": "primary",
     "notes": "",
@@ -6960,7 +6960,7 @@
       "study_area": "FJ",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Koyuk",
     "study_area": "FJ",
     "tier": "primary",
     "notes": "",
@@ -7146,7 +7146,7 @@
       "study_area": "FC",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Mckinley Park",
     "study_area": "FC",
     "tier": "primary",
     "notes": "",
@@ -7238,7 +7238,7 @@
       "study_area": "FC",
       "review_note": ""
     },
-    "display_name": "Delta Junction Ft. Greeley",
+    "display_name": "Delta Junction Ft Greely",
     "study_area": "FC",
     "tier": "primary",
     "notes": "",
@@ -7891,7 +7891,7 @@
       "study_area": "FG",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Atqasuk",
     "study_area": "FG",
     "tier": "primary",
     "notes": "",
@@ -7914,7 +7914,7 @@
       "study_area": "FG",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Utqiagvik",
     "study_area": "FG",
     "tier": "primary",
     "notes": "",
@@ -7985,7 +7985,7 @@
       "study_area": "FG",
       "review_note": ""
     },
-    "display_name": "Nuiqsut",
+    "display_name": null,
     "study_area": "FG",
     "tier": "primary",
     "notes": "",
@@ -8010,7 +8010,7 @@
       "study_area": "FG",
       "review_note": ""
     },
-    "display_name": null,
+    "display_name": "Kuparuk",
     "study_area": "FG",
     "tier": "primary",
     "notes": "",
@@ -8184,7 +8184,7 @@
       "study_area": "",
       "review_note": "assign study area"
     },
-    "display_name": null,
+    "display_name": "Big River Lakes",
     "study_area": "AB",
     "tier": "primary",
     "notes": "",
@@ -8210,7 +8210,7 @@
       "study_area": "",
       "review_note": "assign study area"
     },
-    "display_name": null,
+    "display_name": "Merrill Pass West",
     "study_area": "AB",
     "tier": "primary",
     "notes": "",
@@ -8260,7 +8260,7 @@
       "study_area": "AB",
       "review_note": "added from owner's section 6 list 2026-12-02"
     },
-    "display_name": null,
+    "display_name": "Hayes River",
     "study_area": "AB",
     "tier": "primary",
     "notes": "",
@@ -8310,7 +8310,7 @@
       "study_area": "AB",
       "review_note": "added from owner's section 6 list 2026-12-02"
     },
-    "display_name": null,
+    "display_name": "Lazy Mountain",
     "study_area": "AB",
     "tier": "primary",
     "notes": "",
@@ -8334,7 +8334,7 @@
       "study_area": "AH",
       "review_note": "added from owner's section 6 list 2026-12-02"
     },
-    "display_name": null,
+    "display_name": "Port Alsworth",
     "study_area": "AH",
     "tier": "primary",
     "notes": "",
@@ -8358,7 +8358,7 @@
       "study_area": "FK",
       "review_note": "added from owner's section 6 list 2026-12-02"
     },
-    "display_name": null,
+    "display_name": "Port Clarence",
     "study_area": "FK",
     "tier": "primary",
     "notes": "",
@@ -8410,7 +8410,7 @@
     "study_area": null,
     "tier": "primary",
     "notes": "",
-    "status": "needs_review",
+    "status": "excluded",
     "match": null,
     "related": [],
     "review_notes": []
@@ -8428,7 +8428,7 @@
     "study_area": "AB",
     "tier": "primary",
     "notes": "",
-    "status": "needs_review",
+    "status": "excluded",
     "match": null,
     "related": [],
     "review_notes": [],
