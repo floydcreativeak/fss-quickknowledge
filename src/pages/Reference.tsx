@@ -39,6 +39,8 @@ export function Reference() {
         ) : <p class="muted">Data not built yet.</p>}
         <p class="muted" style="margin:12px 0 0;font-size:13px">Radio frequencies are not study items. Look them up in the current Chart Supplement.</p>
       </section>
+      {/* Support tools for the owner (tools/): deliberately low-key, not in the navigation. */}
+      <a class="hidden-tool" href="tools/" title="Support tools">Support tools</a>
     </div>
   );
 }
