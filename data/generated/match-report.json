@@ -1,6 +1,6 @@
 {
   "nasr_cycle": "2026-11-26",
-  "generated_on": "2026-12-04",
+  "generated_on": "2026-12-09",
   "scope": "all",
   "results": [
     {
@@ -7602,83 +7602,6 @@
           "score": 1,
           "lat": 66.36222222,
           "lon": -147.4065
-        }
-      ]
-    },
-    {
-      "id": "snowshoe-lake",
-      "result": "unmatched",
-      "name_score": null,
-      "flags": [
-        {
-          "code": "study_area_unassigned",
-          "blocking": true,
-          "detail": "No study area in input list."
-        },
-        {
-          "code": "code_not_found",
-          "blocking": true,
-          "detail": "LLK is not in the current NASR airport, navaid, weather, communications or identifier data."
-        }
-      ],
-      "candidates": [
-        {
-          "dataset": "APT",
-          "key": "50272.36",
-          "code": "5AK4",
-          "name": "SNOWSHOE LAKE",
-          "city": "GLENNALLEN",
-          "facility_type": "airport",
-          "score": 1,
-          "lat": 62.03280555,
-          "lon": -146.67496666
-        }
-      ]
-    },
-    {
-      "id": "sutton",
-      "result": "unmatched",
-      "name_score": null,
-      "flags": [
-        {
-          "code": "code_not_found",
-          "blocking": true,
-          "detail": "JVM is not in the current NASR airport, navaid, weather, communications or identifier data."
-        }
-      ],
-      "candidates": [
-        {
-          "dataset": "APT",
-          "key": "50730.02",
-          "code": "AK59",
-          "name": "KING RANCH",
-          "city": "SUTTON",
-          "facility_type": "airport",
-          "score": 1,
-          "lat": 61.79070041,
-          "lon": -148.35269208
-        },
-        {
-          "dataset": "APT",
-          "key": "50730.03",
-          "code": "52AK",
-          "name": "CRAG MOUNTAIN",
-          "city": "SUTTON",
-          "facility_type": "airport",
-          "score": 1,
-          "lat": 61.70403055,
-          "lon": -148.90878888
-        },
-        {
-          "dataset": "APT",
-          "key": "50730.04",
-          "code": "04AN",
-          "name": "NORTH 40",
-          "city": "SUTTON",
-          "facility_type": "airport",
-          "score": 1,
-          "lat": 61.73751111,
-          "lon": -148.70072361
         }
       ]
     }
