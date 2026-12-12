@@ -1,6 +1,6 @@
 # Quick Knowledge review report
 
-Generated 2026-12-04. Unofficial study aid. Not for operational use.
+Generated 2026-12-12. Unofficial study aid. Not for operational use.
 
 | Data | Version |
 | --- | --- |
@@ -8,7 +8,7 @@ Generated 2026-12-04. Unofficial study aid. Not for operational use.
 | Chart Supplement Alaska | 2026-10-29 to 2026-12-24, 533 pages, 500 directory entries |
 | Scope | All input rows |
 
-**Status:** 353 approved, 0 draft, 2 needs review. Study area names: approved.
+**Status:** 353 approved, 0 draft, 0 needs review. Study area names: approved.
 
 ## How to approve
 
@@ -19,10 +19,7 @@ Generated 2026-12-04. Unofficial study aid. Not for operational use.
 
 ## Review list (blocking)
 
-| Input hint | Question | Candidates from NASR |
-| --- | --- | --- |
-| Snowshoe Lake (LLK) | No study area in input list. LLK is not in the current NASR airport, navaid, weather, communications or identifier data. | 5AK4 SNOWSHOE LAKE (GLENNALLEN, airport, score 1) |
-| Sutton (JVM) | JVM is not in the current NASR airport, navaid, weather, communications or identifier data. | AK59 KING RANCH (SUTTON, airport, score 1); 52AK CRAG MOUNTAIN (SUTTON, airport, score 1); 04AN NORTH 40 (SUTTON, airport, score 1) |
+Nothing blocking.
 
 ## Edge cases requested for Phase 1
 
@@ -58,15 +55,15 @@ Drafted from map position. A cue shows on the public site only when both its tex
 
 | Cue | Status | Assigned locations |
 | --- | --- | --- |
-| In the Anchorage Bowl | approved | Alaska Rgnl Hospital (2OK), Bryant AAF (FRN), Campbell Airstrip (CSR), Elmendorf AFB (EDF), Elmendorf Hospital (AK91), Flying Crown (AK12), Lake Hood (LHD), Merrill Fld (MRI), Providence Hospital (AK38), Ted Stevens Anchorage Intl (ANC) |
+| In the Anchorage Bowl | approved | Alaska Rgnl Hospital (2OK), Fort Richardson (Anchorage) (FRN), Campbell Airstrip (CSR), Elmendorf AFB (EDF), Elmendorf Hospital (AK91), Flying Crown (AK12), Lake Hood (LHD), Merrill Fld (MRI), Providence Hospital (AK38), Ted Stevens Anchorage Intl (ANC) |
 | Along Knik Arm, north of Anchorage | approved | Birchwood (BCV), Bold (A13), D&C Fire Lake Flying Club (D72), Goose Bay (Z40) |
-| In the lower Mat-Su Valley | approved | Beaver Lake (D71), Big Lake (BGQ), Brocker Lake (6A7), Brown's Homestead (95AK), Warren "Bud" Woods Palmer Muni (PAQ), Butte Muni (AK1), Finger Lake (99Z), Grouse Ridge (AK93), Jones Landing (L95), Lazy Mountain Weather Reporting Location (IZY) (draft), Sky Ranch At Pioneer Peak (AK50), Upper Wasilla Lake (3K9), Wasilla (IYS), Anderson Lake (0AK1), Blodgett Lake (D75), Bluff Park Farm (71AK), Wasilla Creek Airpark (05AK), Gannon's Landing (AK83), Gattis Strip (16AK), Green's Strip (AK65), Hunt Strip (10AK), Island Lake (29A), Lake Lucille (4A3), Wasilla Lake (5L6), Lawrence Airstrip (55AK), Lincoln Village Airpark (89AK), Niklason Lake (4AK0), Piper Landing (AK25), Seymour Lake (3A3), Soloy Strip (87AK), Valley Flying Crown (AK27), Visnaw Lake (T66), Wolf Lake (4AK6) |
+| In the lower Mat-Su Valley | approved | Beaver Lake (D71), Big Lake (BGQ), Brocker Lake (6A7), Brown's Homestead (95AK), Palmer (PAQ), Butte Muni (AK1), Finger Lake (99Z), Grouse Ridge (AK93), Jones Landing (L95), Lazy Mountain (IZY) (draft), Sky Ranch At Pioneer Peak (AK50), Upper Wasilla Lake (3K9), Wasilla (IYS), Anderson Lake (0AK1), Blodgett Lake (D75), Bluff Park Farm (71AK), Wasilla Creek Airpark (05AK), Gannon's Landing (AK83), Gattis Strip (16AK), Green's Strip (AK65), Hunt Strip (10AK), Island Lake (29A), Lake Lucille (4A3), Wasilla Lake (5L6), Lawrence Airstrip (55AK), Lincoln Village Airpark (89AK), Niklason Lake (4AK0), Piper Landing (AK25), Seymour Lake (3A3), Soloy Strip (87AK), Valley Flying Crown (AK27), Visnaw Lake (T66), Wolf Lake (4AK6) |
 | In the upper Matanuska Valley | approved | Castle Mountain Airstrip (48AK) |
 | In the Susitna Valley, along the Parks Highway | approved | Christiansen Lake (AK8), Songlo Vista (3AK3), Talkeetna (TKA), Era Chulitna River (61AK), Willow (UUO), Honeybee Lake Aero Park (25AK), Kashwitna Lake (AK34), Minuteman Lake (MFN), Willow SPB (2X2) |
 | West of the Susitna River | approved | Nugget Bench (33AK), Skwentna (SKW) |
-| Along the Parks Highway, north of Talkeetna | approved | Chulitna Weather Reporting Location (IEC) |
+| Along the Parks Highway, north of Talkeetna | approved | Chulitna (IEC) |
 | Near Broad Pass | approved | Cantwell (TTW), Summit (UMM) |
-| On the west side of Cook Inlet | approved | Beluga (BLG), Big River Lakes Weather Reporting Location (LVR) (draft), Drift River (3AK5), Island Lake (2R3), Kenai Muni (ENA), Tyonek (TYE), Nikolai Creek (9AK3) |
+| On the west side of Cook Inlet | approved | Beluga (BLG), Big River Lakes (LVR) (draft), Drift River (3AK5), Island Lake (2R3), Kenai Muni (ENA), Tyonek (TYE), Nikolai Creek (9AK3) |
 | Along Turnagain Arm | approved | Girdwood (AQY), Hope (5HO) |
 | On the northwest Kenai Peninsula | approved | Kasilof (5KS), Mackeys Lakes (L85), Soldotna (SXQ), Soldotna Hospital (SD1), Kenai River Airpark (1AK4), Sterling Air Park (40AK), Breeden (AK05), Dutch Landing Strip (88AK), Lakewood Airstrip (53AK) |
 | On the eastern Kenai Peninsula | approved | Quartz Creek (JLA), Lawing (9Z9) (draft), Summit Lake (52Z), Providence Seward Medical Center (01AK), Seward (SWD) |
@@ -76,7 +73,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 
 ## Locations by study area
 
-### AB: Cook Inlet and Susitna Valley (94)
+### AB: Cook Inlet and Susitna Valley (93)
 
 | Status | Input hint | FAA name → display | FAA ID | ICAO | Type | Lat, Lon | Chart pages | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -90,7 +87,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Seldovia & Seaplane (SOV) | SELDOVIA → Seldovia | SOV | PASO | airport | 59.44391, -151.70504 | 235 | name differs, colocated candidates |
 | Approved | Butte Muni (AK1) | BUTTE MUNI → Butte Muni | AK1 | — | airport | 61.53032, -149.01764 | 208 |  |
 | Approved | Finger Lake Seaplane (99Z) | FINGER LAKE → Finger Lake | 99Z | — | seaplane base | 61.60924, -149.26354 | 209 | name differs |
-| Approved | Buddy Woods Palmer Muni (PAQ) | WARREN "BUD" WOODS PALMER MUNI → Warren "Bud" Woods Palmer Muni | PAQ | PAAQ | airport | 61.59492, -149.08872 | 210 | name differs |
+| Approved | Buddy Woods Palmer Muni (PAQ) | WARREN "BUD" WOODS PALMER MUNI → Palmer | PAQ | PAAQ | airport | 61.59492, -149.08872 | 210 | name differs |
 | Approved | Wasilla Creek Airpark (05AK) | WASILLA CREEK AIRPARK → Wasilla Creek Airpark | 05AK | — | airport | 61.66865, -149.18733 | 211 |  |
 | Approved | Talkeetna & Heliport (TKA) | TALKEETNA → Talkeetna | TKA | PATK | airport | 62.32137, -150.09272 | 254 | name differs, colocated candidates |
 | Approved | Christiansen Lake Seaplane (AK8) | CHRISTIANSEN LAKE → Christiansen Lake | AK8 | — | seaplane base | 62.31341, -150.06935 | 253 | name differs |
@@ -108,7 +105,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Brocker Lake Seaplane (6A7) | BROCKER LAKE → Brocker Lake | 6A7 | — | seaplane base | 61.48184, -149.77324 | 70 | name differs |
 | Approved | Jones Landing Seaplane (L95) | JONES LANDING → Jones Landing | L95 | — | seaplane base | 61.55477, -149.93934 | 71 | name differs |
 | Approved | Birchwood (BCV) | BIRCHWOOD → Birchwood | BCV | PABV | airport | 61.41609, -149.50831 | 73 |  |
-| Approved | Bryant AAF (FRN) | BRYANT AAF → Bryant AAF | FRN | PAFR | military airfield | 61.26590, -149.65331 | 75–76 |  |
+| Approved | Bryant AAF (FRN) | BRYANT AAF → Fort Richardson (Anchorage) | FRN | PAFR | military airfield | 61.26590, -149.65331 | 75–76 |  |
 | Approved | Cantwell (TTW) | CANTWELL → Cantwell | TTW | PATW | airport | 63.39120, -148.95562 | 78 |  |
 | Approved | Cooper Landing/Quartz Creek (JLA) | QUARTZ CREEK → Quartz Creek | JLA | — | airport | 60.48426, -149.72290 | 95 | name differs |
 | Approved | Eagle River/D&C Fire Lake Flying Club Seaplane (D72) | D&C FIRE LAKE FLYING CLUB → D&C Fire Lake Flying Club | D72 | — | seaplane base | 61.35252, -149.54635 | 105 | name differs |
@@ -168,12 +165,11 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Willow/Minuteman Lake Seaplane (MFN) | MINUTEMAN LAKE → Minuteman Lake | MFN | — | seaplane base | 61.72131, -150.04687 | 286 | name differs |
 | Approved | Willow (UUO) | WILLOW → Willow | UUO | PAUO | airport | 61.75419, -150.05174 | 286 |  |
 | Approved | Willow Seaplane (2X2) | WILLOW SPB → Willow SPB | 2X2 | — | seaplane base | 61.74344, -150.05969 | 286 |  |
-| Approved | Chulitna (IEC) | CHULITNA weather reporting location → Chulitna Weather Reporting Location | IEC | — | weather station | 62.88286, -149.60228 | — | non airport |
-| Approved | Big River Lakes (LVR) | BIG RIVER LAKES weather reporting location → Big River Lakes Weather Reporting Location | LVR | — | weather station | 60.81608, -152.30222 | — | non airport |
-| Approved | Merrill Pass West (ERW) | MERRILL PASS WEST weather reporting location → Merrill Pass West Weather Reporting Location | ERW | — | weather station | 61.26600, -153.81894 | — | non airport |
-| Approved | Hayes River (HZZ) | HAYES RIVER weather reporting location → Hayes River Weather Reporting Location | HZZ | — | weather station | 61.98278, -152.08556 | — | non airport |
-| Approved | Lazy Mountain (IZY) | LAZY MOUNTAIN weather reporting location → Lazy Mountain Weather Reporting Location | IZY | — | weather station | 61.63281, -149.03556 | — | non airport |
-| **Needs review** | Sutton (JVM) | — | — | — | — | — | — | **code not found** |
+| Approved | Chulitna (IEC) | CHULITNA weather reporting location → Chulitna | IEC | — | weather station | 62.88286, -149.60228 | — | non airport |
+| Approved | Big River Lakes (LVR) | BIG RIVER LAKES weather reporting location → Big River Lakes | LVR | — | weather station | 60.81608, -152.30222 | — | non airport |
+| Approved | Merrill Pass West (ERW) | MERRILL PASS WEST weather reporting location → Merrill Pass West | ERW | — | weather station | 61.26600, -153.81894 | — | non airport |
+| Approved | Hayes River (HZZ) | HAYES RIVER weather reporting location → Hayes River | HZZ | — | weather station | 61.98278, -152.08556 | — | non airport |
+| Approved | Lazy Mountain (IZY) | LAZY MOUNTAIN weather reporting location → Lazy Mountain | IZY | — | weather station | 61.63281, -149.03556 | — | non airport |
 
 ### AG: Yukon-Kuskokwim Delta (43)
 
@@ -202,7 +198,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Kotlik (2A9) | KOTLIK → Kotlik | 2A9 | PFKO | airport | 63.03058, -163.53264 | 167 |  |
 | Approved | Kwethluk (KWT) | KWETHLUK → Kwethluk | KWT | PFKW | airport | 60.79033, -161.44369 | 171 |  |
 | Approved | Kwigillingok (GGV) | KWIGILLINGOK → Kwigillingok | GGV | PAGG | airport | 59.87569, -163.16809 | 171 |  |
-| Approved | Marshall Don Hunter, Sr. (MDM) | MARSHALL DON HUNTER SR → Marshall Don Hunter Sr | MDM | PADM | airport | 61.86417, -162.02611 | 180 |  |
+| Approved | Marshall Don Hunter, Sr. (MDM) | MARSHALL DON HUNTER SR → Marshall | MDM | PADM | airport | 61.86417, -162.02611 | 180 |  |
 | Approved | Mekoryuk (MYU) | MEKORYUK → Mekoryuk | MYU | PAMY | airport | 60.37239, -166.27019 | 185 |  |
 | Approved | Mountain Village (MOU) | MOUNTAIN VILLAGE → Mountain Village | MOU | PAMO | airport | 62.09478, -163.68286 | 190 |  |
 | Approved | Napakiak (WNA) | NAPAKIAK → Napakiak | WNA | PANA | airport | 60.69033, -161.97850 | 193 |  |
@@ -262,7 +258,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Ugashik Bay (UGB) | UGASHIK BAY → Ugashik Bay | UGB | — | airport | 57.42536, -157.73987 | 216 |  |
 | Approved | Ugashik/New (9A8) | UGASHIK → Ugashik | 9A8 | — | airport | 57.52343, -157.39599 | 271 | name differs |
 | Approved | Port Alsworth (TPO) | PORT ALSWORTH → Port Alsworth | TPO | — | airport | 60.20433, -154.31887 | — |  |
-| Approved | Port Alsworth weather (PJA) | PORT ALSWORTH weather reporting location → Port Alsworth Weather Reporting Location | PJA | — | weather station | 60.19933, -154.33553 | — | non airport |
+| Approved | Port Alsworth weather (PJA) | PORT ALSWORTH weather reporting location → Port Alsworth | PJA | — | weather station | 60.19933, -154.33553 | — | non airport |
 
 ### AF: Kuskokwim Valley (21)
 
@@ -288,7 +284,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Telida (2K5) | TELIDA → Telida | 2K5 | — | airport | 63.37898, -153.28422 | 260 |  |
 | Approved | Downwind Landing (AK53) | STONY MOUNTAIN LODGE → Stony Mountain Lodge | AK53 | — | airport | 61.25709, -153.79788 | — | owner confirmed |
 | Approved | Rainy Pass Lodge (6AK) | RAINY PASS LODGE → Rainy Pass Lodge | 6AK | — | airport | 62.08414, -152.71752 | 227 |  |
-| Approved | Puntilla Lake (PTI) | PUNTILLA LAKE weather reporting location → Puntilla Lake Weather Reporting Location | PTI | — | weather station | 62.07331, -152.73308 | — | non airport |
+| Approved | Puntilla Lake (PTI) | PUNTILLA LAKE weather reporting location → Puntilla Lake | PTI | — | weather station | 62.07331, -152.73308 | — | non airport |
 
 ### AC: Copper River Basin (21)
 
@@ -299,7 +295,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Chistochina (CZO) | CHISTOCHINA → Chistochina | CZO | — | airport | 62.56233, -144.67244 | 89 |  |
 | Approved | Chitina (CXC) | CHITINA → Chitina | CXC | PAAX | airport | 61.58320, -144.42980 | 90 |  |
 | Approved | Copper Center 2 (Z93) | COPPER CENTER 2 → Copper Center 2 | Z93 | — | airport | 61.94119, -145.29408 | 96 |  |
-| Approved | Eureka (AZK) | AWOS-3P EUREKA → AWOS-3p Eureka | AZK | — | weather station | 61.93700, -147.16887 | — | non airport |
+| Approved | Eureka (AZK) | AWOS-3P EUREKA → Eureka | AZK | — | weather station | 61.93700, -147.16887 | — | non airport |
 | Approved | Glacier Creek (KGZ) | GLACIER CREEK → Glacier Creek | KGZ | — | airport | 61.45513, -142.38095 | 126 |  |
 | Approved | Gulkana (GKN) | GULKANA → Gulkana | GKN | PAGK | airport | 62.15433, -145.45529 | 128–129 |  |
 | Approved | Lake Louise (Z55) | LAKE LOUISE → Lake Louise | Z55 | PAAO | airport | 62.29162, -146.57735 | 174 |  |
@@ -310,7 +306,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Swift Creek (McCarthy area) (AK31) | SWIFT CREEK → Swift Creek | AK31 | — | airport | 61.41122, -143.00124 | 183 |  |
 | Approved | Paxson (PXK) | PAXSON → Paxson | PXK | PAXK | airport | 63.02458, -145.50055 | 211 |  |
 | Approved | Sheep Mountain (SMU) | SHEEP MOUNTAIN → Sheep Mountain | SMU | PASP | airport | 61.81128, -147.50905 | 239 |  |
-| Approved | Slana/Duffys Tavern (DDT) | DUFFYS TAVERN → Duffys Tavern | DDT | — | airport | 62.72461, -143.92051 | 244 | name differs |
+| Approved | Slana/Duffys Tavern (DDT) | DUFFYS TAVERN → Slana | DDT | — | airport | 62.72461, -143.92051 | 244 | name differs |
 | Approved | Tahneta Pass RCO (HNE) | TAHNETA PASS RCO → Tahneta Pass RCO | HNE | — | comm outlet | 61.83256, -147.32787 | — | non airport |
 | Approved | Tolsona Lake Seaplane (58A) | TOLSONA LAKE → Tolsona Lake | 58A | — | seaplane base | 62.11341, -146.04107 | 266 | name differs |
 | Approved | Mankomen Lake (4AK5) | MANKOMEN LAKE → Mankomen Lake | 4AK5 | — | airport | 62.98988, -144.48000 | — |  |
@@ -381,12 +377,12 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Cape Lisburne (LUR) | CAPE LISBURNE LRRS → Cape Lisburne LRRS | LUR | PALU | military airfield | 68.87513, -166.11108 | 79 | name differs |
 | Approved | Point Lay (PIZ) | POINT LAY LRRS → Point Lay LRRS | PIZ | PPIZ | airport | 69.73289, -163.00533 | 218 | name differs |
 | Approved | Wainwright (AWI) | WAINWRIGHT → Wainwright | AWI | PAWI | airport | 70.63800, -159.99475 | 276 |  |
-| Approved | Atqasuk (ATK) | ATQASUK EDWARD BURNELL SR MEML → Atqasuk Edward Burnell Sr Meml | ATK | PATQ | airport | 70.46711, -157.43567 | 62 | name differs |
-| Approved | Barrow (BRW) | WILEY POST-WILL ROGERS MEML → Wiley Post-Will Rogers Meml | BRW | PABR | airport | 71.28486, -156.76858 | 274 | owner confirmed |
+| Approved | Atqasuk (ATK) | ATQASUK EDWARD BURNELL SR MEML → Atqasuk | ATK | PATQ | airport | 70.46711, -157.43567 | 62 | name differs |
+| Approved | Barrow (BRW) | WILEY POST-WILL ROGERS MEML → Utqiagvik | BRW | PABR | airport | 71.28486, -156.76858 | 274 | owner confirmed |
 | Approved | Umiat (UMT) | UMIAT → Umiat | UMT | PAUM | airport | 69.37111, -152.13498 | 271 |  |
 | Approved | Nuiqsut (AQT) | NUIQSUT → Nuiqsut | AQT | PAQT | airport | 70.20983, -151.00647 | 204 |  |
-| Approved | Nuiqsut (AK15) | ALPINE AIRSTRIP → Nuiqsut | AK15 | PALP | airport | 70.34428, -150.94475 | 203 | owner confirmed |
-| Approved | Kuparuk (UBW) | UGNU-KUPARUK → Ugnu-Kuparuk | UBW | PAKU | airport | 70.33067, -149.59806 | 170 | name differs |
+| Approved | Nuiqsut (AK15) | ALPINE AIRSTRIP → Alpine Airstrip | AK15 | PALP | airport | 70.34428, -150.94475 | 203 | owner confirmed |
+| Approved | Kuparuk (UBW) | UGNU-KUPARUK → Kuparuk | UBW | PAKU | airport | 70.33067, -149.59806 | 170 | name differs |
 | Approved | Deadhorse (SCC) | DEADHORSE → Deadhorse | SCC | PASC | airport | 70.19475, -148.46516 | 101 |  |
 | Approved | Barter Island LRRS (BTI) | BARTER ISLAND → Barter Island | BTI | PABA | airport | 70.11311, -143.65361 | 64 | name differs |
 
@@ -395,11 +391,11 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Status | Input hint | FAA name → display | FAA ID | ICAO | Type | Lat, Lon | Chart pages | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Approved | Nenana (ENN) | NENANA MUNI → Nenana Muni | ENN | PANN | airport | 64.54730, -149.07393 | 195 | name differs |
-| Approved | McKinley Park (INR) | MC KINLEY NTL PARK → Mc Kinley Ntl Park | INR | PAIN | airport | 63.73260, -148.91064 | 184 | name differs |
+| Approved | McKinley Park (INR) | MC KINLEY NTL PARK → Mckinley Park | INR | PAIN | airport | 63.73260, -148.91064 | 184 | name differs |
 | Approved | Fairbanks (FAI) | FAIRBANKS INTL → Fairbanks Intl | FAI | PAFA | airport | 64.81536, -147.85667 | 116–117 | name differs |
 | Approved | Ft. Wainwright/Ladd AAF (FBK) | LADD AAF → Ladd AAF | FBK | PAFB | military airfield | 64.83761, -147.61449 | 172–173 | name differs |
 | Approved | Eielson AFB (EIL) | EIELSON AFB → Eielson AFB | EIL | PAEI | military airfield | 64.66564, -147.10143 | 108–109 |  |
-| Approved | Delta Junction Ft. Greeley (BIG) | ALLEN AAF → Delta Junction Ft. Greeley | BIG | PABI | military airfield | 63.99516, -145.72004 | 42 | owner confirmed |
+| Approved | Delta Junction Ft. Greeley (BIG) | ALLEN AAF → Delta Junction Ft Greely | BIG | PABI | military airfield | 63.99516, -145.72004 | 42 | owner confirmed |
 | Approved | Northway (ORT) | NORTHWAY → Northway | ORT | PAOR | airport | 62.96117, -141.92808 | 202 |  |
 | Approved | Manley Hot Springs (MLY) | MANLEY HOT SPRINGS → Manley Hot Springs | MLY | PAML | airport | 64.98794, -150.64758 | 179 |  |
 | Approved | Healy River (HRR) | HEALY RIVER → Healy River | HRR | PAHV | airport | 63.86758, -148.96883 | 132 |  |
@@ -426,7 +422,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Teller (TER) | TELLER → Teller | TER | PATE | airport | 65.24039, -166.33939 | 261 |  |
 | Approved | Nome (OME) | NOME → Nome | OME | PAOM | airport | 64.51256, -165.44439 | 199 |  |
 | Approved | Golovin (GLV) | GOLOVIN → Golovin | GLV | PAGL | airport | 64.55046, -163.00717 | 126 |  |
-| Approved | Koyuk (KKA) | KOYUK ALFRED ADAMS → Koyuk Alfred Adams | KKA | PAKK | airport | 64.93953, -161.15428 | 169 | name differs |
+| Approved | Koyuk (KKA) | KOYUK ALFRED ADAMS → Koyuk | KKA | PAKK | airport | 64.93953, -161.15428 | 169 | name differs |
 | Approved | Unalakleet (UNK) | UNALAKLEET → Unalakleet | UNK | PAUN | airport | 63.88850, -160.79911 | 272 |  |
 | Approved | St. Michael (SMK) | ST MICHAEL → St Michael | SMK | PAMK | airport | 63.49006, -162.11039 | 231 |  |
 | Approved | Shaktoolik (2C7) | SHAKTOOLIK → Shaktoolik | 2C7 | PFSH | airport | 64.37108, -161.22397 | 238 |  |
@@ -441,8 +437,8 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Lawing (9Z9) | LAWING → Lawing | 9Z9 | — | airport | 60.41188, -149.36934 | 175 |  |
 | Approved | Cordova (CDV) | MERLE K (MUDHOLE) SMITH → Cordova | CDV | PACV | airport | 60.49164, -145.47756 | 98 | owner confirmed |
 | Approved | Middleton Island (MDO) | MIDDLETON ISLAND → Middleton Island | MDO | PAMD | airport | 59.44994, -146.30724 | 187 |  |
-| Approved | Valdez (VDZ) | VALDEZ PIONEER FLD → Valdez Pioneer Fld | VDZ | PAVD | airport | 61.13422, -146.24477 | 275 | name differs |
-| Approved | Portage Glacier (POR) | ASOS PORTAGE GLACIER - PORTAGE VISITOR CENTER → ASOS Portage Glacier - Portage Visitor Center | POR | — | weather station | 60.78444, -148.84111 | — | non airport |
+| Approved | Valdez (VDZ) | VALDEZ PIONEER FLD → Valdez | VDZ | PAVD | airport | 61.13422, -146.24477 | 275 | name differs |
+| Approved | Portage Glacier (POR) | ASOS PORTAGE GLACIER - PORTAGE VISITOR CENTER → Portage Glacier - Portage Visitor Center | POR | — | weather station | 60.78444, -148.84111 | — | non airport |
 
 ### AJ: Unimak Pass to Adak (6)
 
@@ -470,7 +466,7 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 
 | Status | Input hint | FAA name → display | FAA ID | ICAO | Type | Lat, Lon | Chart pages | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Approved | Petersburg (PSG) | PETERSBURG JAMES A JOHNSON → Petersburg James A Johnson | PSG | PAPG | airport | 56.80147, -132.94622 | 214–215 | name differs |
+| Approved | Petersburg (PSG) | PETERSBURG JAMES A JOHNSON → Petersburg | PSG | PAPG | airport | 56.80147, -132.94622 | 214–215 | name differs |
 | Approved | Kake (AFE) | KAKE → Kake | AFE | PAFE | airport | 56.96136, -133.91026 | 147 |  |
 | Approved | Angoon (AGN) | ANGOON → Angoon | AGN | PAGN | seaplane base | 57.50356, -134.58509 | 56 |  |
 | Approved | Hoonah (HNH) | HOONAH → Hoonah | HNH | PAOH | airport | 58.09620, -135.40876 | 137 |  |
@@ -517,13 +513,13 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | Approved | Savoonga (SVA) | SAVOONGA → Savoonga | SVA | PASA | airport | 63.68628, -170.49317 | 233 |  |
 | Approved | Wales (IWK) | WALES → Wales | IWK | PAIW | airport | 65.62256, -168.09497 | 277 |  |
 | Approved | Tin City LRRS (TNC) | TIN CITY LRRS → Tin City LRRS | TNC | PATC | military airfield | 65.56403, -167.92246 | 263 |  |
-| Approved | Port Clarence (KPC) | PORT CLARENCE CGS → Port Clarence CGS | KPC | PAPC | military airfield | 65.25346, -166.85763 | 221 | name differs |
+| Approved | Port Clarence (KPC) | PORT CLARENCE CGS → Port Clarence | KPC | PAPC | military airfield | 65.25346, -166.85763 | 221 | name differs |
 
 ### JF: Southeast Coastal Waters (3)
 
 | Status | Input hint | FAA name → display | FAA ID | ICAO | Type | Lat, Lon | Chart pages | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Approved | Sitka (SIT) | SITKA ROCKY GUTIERREZ → Sitka Rocky Gutierrez | SIT | PASI | airport | 57.04683, -135.36107 | 242 | name differs |
+| Approved | Sitka (SIT) | SITKA ROCKY GUTIERREZ → Sitka | SIT | PASI | airport | 57.04683, -135.36107 | 242 | name differs |
 | Approved | Port Alexander (AHP) | PORT ALEXANDER → Port Alexander | AHP | PAAP | seaplane base | 56.24684, -134.64815 | 219 |  |
 | Approved | Biorka Island (BKA) | BIORKA ISLAND VORTAC → Biorka Island Vortac | BKA | — | navaid | 56.85941, -135.55131 | — | non airport |
 
@@ -555,12 +551,6 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Approved | Yakutat (YAK) | YAKUTAT → Yakutat | YAK | PAYA | airport | 59.50332, -139.66027 | 292 |  |
 
-### Unassigned: Unassigned (1)
-
-| Status | Input hint | FAA name → display | FAA ID | ICAO | Type | Lat, Lon | Chart pages | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Needs review** | Snowshoe Lake (LLK) | — | — | — | — | — | — | **study area unassigned**, **code not found** |
-
 ## Excluded by the owner
 
 - Kwigillingok Seaplane (KWK): 2026-12-02: Owner (OPEN_QUESTIONS.md): removed from the core list.
@@ -572,6 +562,8 @@ AB locations without a cue: kasitsna-bay, jonesville-mine, talkeetna-bald-mounta
 - Kasitsna Bay (5Z7): 2026-12-01: Owner: removed from the core list (5Z7 not in current FAA data).
 - Jonesville Mine (JVM): 2026-12-01: Owner: removed from the core list (JVM not in current FAA data).
 - Talkeetna/Bald Mountain (2AK7): 2026-12-01: Owner: removed from the core list (2AK7 is HELIO (Big Lake); no Bald Mountain facility found).
+- Snowshoe Lake (LLK): removed
+- Sutton (JVM): removed
 
 ## Not yet processed
 
